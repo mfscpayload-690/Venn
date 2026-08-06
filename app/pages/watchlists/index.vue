@@ -1,0 +1,99 @@
+<template>
+  <div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-white tracking-tight">Monitored Stack Watchlists</h1>
+        <p class="text-xs text-slate-400">Define technology components to automatically match against incoming threat intelligence feeds.</p>
+      </div>
+      <NuxtLink
+        to="/watchlists/create"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-cyan-500/25 transition-all"
+      >
+        <PlusIcon class="w-4 h-4" />
+        <span>Create New Watchlist</span>
+      </NuxtLink>
+    </div>
+
+    <!-- Watchlist List Cards -->
+    <div v-if="pending" class="p-8 text-center text-slate-400 text-sm">
+      Loading watchlists...
+    </div>
+
+    <div v-else-if="!data?.data?.length" class="p-12 text-center bg-slate-900/90 border border-slate-800 rounded-2xl space-y-4">
+      <LayersIcon class="w-12 h-12 text-slate-600 mx-auto" />
+      <div class="space-y-1">
+        <h3 class="text-base font-bold text-white">No Active Watchlists</h3>
+        <p class="text-xs text-slate-400">Create a watchlist to start tracking vulnerabilities in PostgreSQL, Nginx, Linux, etc.</p>
+      </div>
+      <NuxtLink
+        to="/watchlists/create"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition-colors"
+      >
+        <span>Add Your First Stack</span>
+      </NuxtLink>
+    </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div
+        v-for="wl in data.data"
+        :key="wl.id"
+        class="bg-slate-900/90 border border-slate-800 hover:border-slate-700 p-6 rounded-2xl shadow-xl space-y-4 transition-all flex flex-col justify-between"
+      >
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white">{{ wl.name }}</h3>
+            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+              {{ wl.productCount }} Component{{ wl.productCount !== 1 ? 's' : '' }}
+            </span>
+          </div>
+
+          <p class="text-xs text-slate-400 leading-relaxed">
+            {{ wl.description || 'No description provided.' }}
+          </p>
+
+          <!-- Component Badges -->
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span
+              v-for="(prod, idx) in wl.products"
+              :key="idx"
+              class="px-2 py-0.5 rounded bg-slate-950 text-slate-300 font-mono text-[11px] border border-slate-800"
+            >
+              {{ prod.vendor }}/{{ prod.product }} <span class="text-amber-400">({{ prod.versions ? prod.versions.join(', ') : '*' }})</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between text-xs text-slate-400">
+          <div>
+            <span>Active Alerts: <strong class="text-red-400 font-mono">{{ wl.alertCount }}</strong></span>
+          </div>
+
+          <button
+            @click="deleteWatchlist(wl.id)"
+            class="text-red-400 hover:text-red-300 font-semibold"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { Plus as PlusIcon, Layers as LayersIcon } from 'lucide-vue-next';
+
+const { data, pending, refresh } = await useFetch('/api/watchlists');
+
+const deleteWatchlist = async (id) => {
+  if (confirm('Are you sure you want to delete this watchlist?')) {
+    try {
+      await $fetch(`/api/watchlists/${id}`, { method: 'DELETE' });
+      await refresh();
+    } catch (err) {
+      console.error('Failed to delete watchlist:', err);
+    }
+  }
+};
+</script>
