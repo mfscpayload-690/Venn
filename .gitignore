@@ -1,0 +1,57 @@
+# ==========================================
+# Venn - Security Git Ignore Configuration
+# ==========================================
+
+# Dependencies
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+
+# Nuxt / Nitro Build Artifacts
+.nuxt/
+.output/
+.nitro/
+.cache/
+dist/
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER COMMIT SENSITIVE KEYS)
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.crt
+
+# SQLite & Local Database Binaries
+*.db
+*.db-journal
+*.sqlite
+*.sqlite-val
+*.sqlite-wal
+*.sqlite-shm
+prisma/dev.db
+prisma/dev.db-journal
+
+# Logs & Temporary Files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing & Coverage
+coverage/
+.vitest/
+
+# OS & IDE Files
+.DS_Store
+.idea/
+.vscode/
+*.suo
+*.ntvsopt
+*.njsproj
+*.sln
+*.swp
+*.swo
