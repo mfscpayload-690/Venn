@@ -1,0 +1,188 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String?
+  githubId          String    @unique
+  githubLogin       String
+  githubAvatar      String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  tier              String    @default("free") // free, pro, business, enterprise
+  apiKeyHash        String?   @unique
+  slackWebhookUrl   String?
+  emailNotification Boolean   @default(true)
+  
+  watchlists        Watchlist[]
+  alerts            Alert[]
+  riskSnapshots     RiskSnapshot[]
+  reports           Report[]
+  auditLogs         AuditLog[]
+}
+
+model Vulnerability {
+  id                  Int       @id @default(autoincrement())
+  cveId               String    @unique
+  description         String
+  cvssScore           Float     // 0-10, from NVD
+  cvssVector          String?   // CVSS:3.1/AV:N/AC:L/...
+  publishedDate       DateTime
+  lastModifiedDate    DateTime  @updatedAt
+  
+  // Affected products: JSON stringified [{vendor, product, version, type}]
+  affectedProducts    String
+  
+  // References: JSON stringified [{url, type}]
+  references          String
+  
+  // Threat intelligence enrichment
+  isKnownExploited    Boolean   @default(false) // From CISA KEV
+  exploitMaturity     String?   // POC_AVAILABLE, ACTIVE_EXPLOITATION, FUNCTIONAL, PROOF_OF_CONCEPT, UNPROVEN
+  pocUrl              String?   // Link to PoC if available
+  
+  // Summaries & Guidance
+  summaryEn           String?
+  remediationGuidance String?
+  
+  // Internal metadata
+  feedSourceId        String?
+  lastIngested        DateTime  @default(now())
+  
+  // Relations
+  alerts              Alert[]
+  
+  @@index([cvssScore])
+  @@index([publishedDate])
+  @@index([isKnownExploited])
+}
+
+model Watchlist {
+  id          Int       @id @default(autoincrement())
+  userId      String
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  // Products to monitor: JSON stringified [{ vendor, product, versions, type }]
+  products    String
+  
+  // Alert rules
+  minCvssScore      Float     @default(7.0)
+  alertOnKevOnly    Boolean   @default(false)
+  requirePoC        Boolean   @default(false)
+  
+  // Notification preferences
+  notifyEmail       Boolean   @default(true)
+  notifySlack       Boolean   @default(false)
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alerts      Alert[]
+  
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model Alert {
+  id                Int       @id @default(autoincrement())
+  userId            String
+  vulnerabilityId   Int
+  watchlistId       Int
+  createdAt         DateTime  @default(now())
+  
+  // Computed at creation time
+  riskScore         Float
+  severity          String    // critical, high, medium, low
+  
+  // User interactions
+  acknowledged      Boolean   @default(false)
+  acknowledgedAt    DateTime?
+  dismissedAt       DateTime?
+  comment           String?
+  
+  // Notification status
+  emailSent         Boolean   @default(false)
+  slackSent         Boolean   @default(false)
+  
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vulnerability     Vulnerability @relation(fields: [vulnerabilityId], references: [id], onDelete: Cascade)
+  watchlist         Watchlist     @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, vulnerabilityId, watchlistId])
+  @@index([userId])
+  @@index([vulnerabilityId])
+  @@index([watchlistId])
+  @@index([acknowledged])
+  @@index([createdAt])
+}
+
+model RiskSnapshot {
+  id                 Int       @id @default(autoincrement())
+  userId             String
+  snapshotDate       DateTime
+  
+  criticalCount      Int       @default(0)
+  highCount          Int       @default(0)
+  mediumCount        Int       @default(0)
+  lowCount           Int       @default(0)
+  
+  trend7d            Float?
+  activeExploitCount Int       @default(0)
+  
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, snapshotDate])
+  @@index([userId])
+  @@index([snapshotDate])
+}
+
+model Report {
+  id              Int       @id @default(autoincrement())
+  userId          String
+  title           String
+  content         String
+  format          String    @default("markdown")
+  generatedAt     DateTime  @default(now())
+  
+  reportType      String
+  watchlistId     Int?
+  dateRange       String?
+  
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([generatedAt])
+}
+
+model AuditLog {
+  id              Int       @id @default(autoincrement())
+  userId          String
+  action          String
+  resourceType    String
+  resourceId      String?
+  details         String?
+  createdAt       DateTime  @default(now())
+  
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model FeedMetadata {
+  id              Int       @id @default(autoincrement())
+  feedSource      String    @unique
+  lastSyncTime    DateTime
+  lastSyncStatus  String    @default("pending")
+  entriesAdded    Int       @default(0)
+  entriesUpdated  Int       @default(0)
+  errorMessage    String?
+}
