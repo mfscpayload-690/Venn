@@ -1,0 +1,125 @@
+import { PrismaClient } from '@prisma/client';
+import { calculateRiskScore } from '../lib/risk-engine';
+
+const prisma = new PrismaClient();
+
+export async function runRiskRecalculation(): Promise<{ alertsProcessed: number; snapshotsCreated: number }> {
+  console.log('[WORKER-RISK] Starting risk recalculation job...');
+  let alertsProcessed = 0;
+  let snapshotsCreated = 0;
+
+  try {
+    const users = await prisma.user.findMany({
+      include: { watchlists: true },
+    });
+
+    const vulnerabilities = await prisma.vulnerability.findMany();
+
+    for (const user of users) {
+      let criticalCount = 0;
+      let highCount = 0;
+      let mediumCount = 0;
+      let lowCount = 0;
+      let activeExploitCount = 0;
+
+      for (const watchlist of user.watchlists) {
+        for (const vuln of vulnerabilities) {
+          const riskResult = calculateRiskScore(vuln, watchlist);
+
+          if (riskResult.score >= (watchlist.minCvssScore || 7.0)) {
+            // Count severity levels for active unacknowledged posture
+            if (riskResult.severity === 'critical') criticalCount++;
+            else if (riskResult.severity === 'high') highCount++;
+            else if (riskResult.severity === 'medium') mediumCount++;
+            else lowCount++;
+
+            if (vuln.isKnownExploited) activeExploitCount++;
+
+            await prisma.alert.upsert({
+              where: {
+                userId_vulnerabilityId_watchlistId: {
+                  userId: user.id,
+                  vulnerabilityId: vuln.id,
+                  watchlistId: watchlist.id,
+                },
+              },
+              update: {
+                riskScore: riskResult.score,
+                severity: riskResult.severity,
+              },
+              create: {
+                userId: user.id,
+                vulnerabilityId: vuln.id,
+                watchlistId: watchlist.id,
+                riskScore: riskResult.score,
+                severity: riskResult.severity,
+              },
+            });
+
+            alertsProcessed++;
+          }
+        }
+      }
+
+      // Generate daily RiskSnapshot
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // Compute 7-day slope trend
+      const recentSnapshots = await prisma.riskSnapshot.findMany({
+        where: {
+          userId: user.id,
+          snapshotDate: {
+            gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+          },
+        },
+        orderBy: { snapshotDate: 'asc' },
+      });
+
+      let trend7d = 0;
+      if (recentSnapshots.length >= 2 && recentSnapshots[0]) {
+        const first = (recentSnapshots[0].criticalCount ?? 0) + (recentSnapshots[0].highCount ?? 0);
+        const current = criticalCount + highCount;
+        trend7d = (current - first) / recentSnapshots.length;
+      }
+
+      await prisma.riskSnapshot.upsert({
+        where: {
+          userId_snapshotDate: {
+            userId: user.id,
+            snapshotDate: today,
+          },
+        },
+        update: {
+          criticalCount,
+          highCount,
+          mediumCount,
+          lowCount,
+          activeExploitCount,
+          trend7d,
+        },
+        create: {
+          userId: user.id,
+          snapshotDate: today,
+          criticalCount,
+          highCount,
+          mediumCount,
+          lowCount,
+          activeExploitCount,
+          trend7d,
+        },
+      });
+
+      snapshotsCreated++;
+    }
+
+    console.log(`[WORKER-RISK] Risk recalculation complete! Alerts: ${alertsProcessed}, Snapshots: ${snapshotsCreated}`);
+    return { alertsProcessed, snapshotsCreated };
+
+  } catch (error) {
+    console.error('[WORKER-RISK] Risk recalculation failed:', error);
+    throw error;
+  } finally {
+    await prisma.$disconnect();
+  }
+}
