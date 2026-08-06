@@ -1,0 +1,188 @@
+<template>
+  <div class="max-w-3xl mx-auto space-y-6">
+    <div>
+      <NuxtLink to="/watchlists" class="text-xs font-semibold text-cyan-400 hover:underline">
+        ← Back to Watchlists
+      </NuxtLink>
+      <h1 class="text-2xl font-bold text-white tracking-tight mt-2">Create Technology Watchlist</h1>
+      <p class="text-xs text-slate-400">Configure vendor and product specifications to track against CVE intelligence.</p>
+    </div>
+
+    <form @submit.prevent="submitForm" class="bg-slate-900/90 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl space-y-6">
+      <!-- Name & Description -->
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider font-mono mb-1">
+            Watchlist Name *
+          </label>
+          <input
+            v-model="name"
+            type="text"
+            required
+            placeholder="e.g. Production Infrastructure Stack"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider font-mono mb-1">
+            Description
+          </label>
+          <textarea
+            v-model="description"
+            rows="2"
+            placeholder="Describe what infrastructure components or servers this stack represents..."
+            class="w-full px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Component Products List -->
+      <div class="space-y-3 border-t border-slate-800 pt-6">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider font-mono">
+            Monitored Software & OS Components *
+          </label>
+          <button
+            type="button"
+            @click="addProduct"
+            class="text-xs font-semibold text-cyan-400 hover:underline inline-flex items-center gap-1"
+          >
+            + Add Another Product
+          </button>
+        </div>
+
+        <div v-for="(prod, idx) in products" :key="idx" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Vendor *</label>
+              <input
+                v-model="prod.vendor"
+                type="text"
+                required
+                placeholder="e.g. postgresql, nginx, ubuntu"
+                class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Product *</label>
+              <input
+                v-model="prod.product"
+                type="text"
+                required
+                placeholder="e.g. postgresql, nginx, linux"
+                class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Version Pattern</label>
+              <input
+                v-model="prod.versionInput"
+                type="text"
+                placeholder="e.g. 14.*, 1.24.*, *"
+                class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-amber-400 font-mono placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+          </div>
+
+          <div v-if="products.length > 1" class="text-right">
+            <button type="button" @click="removeProduct(idx)" class="text-[11px] text-red-400 hover:underline">
+              Remove Component
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thresholds -->
+      <div class="border-t border-slate-800 pt-6 space-y-4">
+        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider font-mono">
+          Alert Rules & Thresholds
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Minimum CVSS Score: <strong>{{ minCvssScore }}</strong></label>
+            <input
+              v-model.number="minCvssScore"
+              type="range"
+              min="0"
+              max="10"
+              step="0.5"
+              class="w-full accent-cyan-500"
+            />
+          </div>
+          <div class="flex items-center">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input v-model="alertOnKevOnly" type="checkbox" class="accent-cyan-500 rounded" />
+              <span>Alert only on CISA KEV Exploited Vulns</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <div class="border-t border-slate-800 pt-6 flex justify-end">
+        <button
+          type="submit"
+          :disabled="isSubmitting"
+          class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-cyan-500/25 transition-all disabled:opacity-50"
+        >
+          {{ isSubmitting ? 'Saving Watchlist...' : 'Save Watchlist' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const router = useRouter();
+
+const name = ref('');
+const description = ref('');
+const minCvssScore = ref(7.0);
+const alertOnKevOnly = ref(false);
+const isSubmitting = ref(false);
+
+const products = ref([
+  { vendor: 'postgresql', product: 'postgresql', versionInput: '14.*', type: 'database' },
+]);
+
+const addProduct = () => {
+  products.value.push({ vendor: '', product: '', versionInput: '*', type: 'app' });
+};
+
+const removeProduct = (idx) => {
+  products.value.splice(idx, 1);
+};
+
+const submitForm = async () => {
+  isSubmitting.value = true;
+  try {
+    const formattedProducts = products.value.map((p) => ({
+      vendor: p.vendor.trim(),
+      product: p.product.trim(),
+      versions: [p.versionInput ? p.versionInput.trim() : '*'],
+      type: p.type || 'app',
+    }));
+
+    await $fetch('/api/watchlists', {
+      method: 'POST',
+      body: {
+        name: name.value,
+        description: description.value,
+        minCvssScore: minCvssScore.value,
+        alertOnKevOnly: alertOnKevOnly.value,
+        products: formattedProducts,
+      },
+    });
+
+    await router.push('/watchlists');
+  } catch (err) {
+    console.error('Failed to save watchlist:', err);
+    alert('Error saving watchlist. Please verify fields.');
+  } finally {
+    isSubmitting.value = false;
+  }
+};
+</script>
