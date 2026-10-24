@@ -69,12 +69,20 @@
             <span>Active Alerts: <strong class="text-red-400 font-mono">{{ wl.alertCount }}</strong></span>
           </div>
 
-          <button
-            @click="deleteWatchlist(wl.id)"
-            class="text-red-400 hover:text-red-300 font-semibold"
-          >
-            Delete
-          </button>
+          <div class="flex items-center gap-3">
+            <NuxtLink
+              :to="`/watchlists/${wl.id}`"
+              class="text-cyan-400 hover:text-cyan-300 font-semibold"
+            >
+              Edit
+            </NuxtLink>
+            <button
+              @click="deleteWatchlist(wl.id)"
+              class="text-red-400 hover:text-red-300 font-semibold"
+            >
+              Delete
+            </button>
+          </div>
         </div>
       </div>
     </div>
