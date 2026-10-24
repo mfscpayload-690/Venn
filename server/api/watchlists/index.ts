@@ -1,7 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../lib/prisma';
 import { runRiskRecalculation } from '../../workers/risk-scorer';
-
-const prisma = new PrismaClient();
 
 // Helper to get or create default user in dev/mock mode
 async function getOrCreateDevUser() {
