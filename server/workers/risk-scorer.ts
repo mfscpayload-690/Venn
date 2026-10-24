@@ -1,7 +1,6 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../lib/prisma';
 import { calculateRiskScore } from '../lib/risk-engine';
-
-const prisma = new PrismaClient();
+import { dispatchAlertNotifications } from '../lib/notifications';
 
 export async function runRiskRecalculation(): Promise<{ alertsProcessed: number; snapshotsCreated: number }> {
   console.log('[WORKER-RISK] Starting risk recalculation job...');
@@ -35,6 +34,16 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
 
             if (vuln.isKnownExploited) activeExploitCount++;
 
+            const existingAlert = await prisma.alert.findUnique({
+              where: {
+                userId_vulnerabilityId_watchlistId: {
+                  userId: user.id,
+                  vulnerabilityId: vuln.id,
+                  watchlistId: watchlist.id,
+                },
+              },
+            });
+
             await prisma.alert.upsert({
               where: {
                 userId_vulnerabilityId_watchlistId: {
@@ -55,6 +64,17 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
                 severity: riskResult.severity,
               },
             });
+
+            // If new high or critical alert, dispatch notification
+            if (!existingAlert && (riskResult.severity === 'critical' || riskResult.severity === 'high')) {
+              await dispatchAlertNotifications({
+                user,
+                watchlist,
+                vuln,
+                riskScore: riskResult.score,
+                severity: riskResult.severity,
+              }).catch((err) => console.error('[WORKER-RISK] Notification dispatch error:', err));
+            }
 
             alertsProcessed++;
           }
@@ -119,7 +139,5 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
   } catch (error) {
     console.error('[WORKER-RISK] Risk recalculation failed:', error);
     throw error;
-  } finally {
-    await prisma.$disconnect();
   }
 }
