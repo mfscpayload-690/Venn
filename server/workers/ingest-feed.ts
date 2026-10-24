@@ -1,9 +1,7 @@
 import process from 'node:process';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../lib/prisma';
 import { parseNVDFeedResponse } from '../lib/nvd-parser';
 import { parseCISAKEVFeed } from '../lib/cisa-kev-parser';
-
-const prisma = new PrismaClient();
 
 export async function runFeedIngestion(): Promise<{ added: number; updated: number }> {
   console.log('[WORKER-INGEST] Starting feed ingestion pipeline...');
@@ -52,8 +50,13 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
       fetchUrl += `?lastModStartDate=${encodeURIComponent(isoDate)}`;
     }
 
+    const nvdHeaders: Record<string, string> = {};
+    if (process.env.NVD_API_KEY) {
+      nvdHeaders['apiKey'] = process.env.NVD_API_KEY;
+    }
+
     console.log(`[WORKER-INGEST] Fetching NVD CVE data from: ${fetchUrl}`);
-    const nvdRes = await fetch(fetchUrl);
+    const nvdRes = await fetch(fetchUrl, { headers: nvdHeaders });
 
     if (nvdRes.ok) {
       const nvdJson = await nvdRes.json();
@@ -132,7 +135,5 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
       },
     });
     throw error;
-  } finally {
-    await prisma.$disconnect();
   }
 }
