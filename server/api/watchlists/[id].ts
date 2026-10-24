@@ -1,7 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../lib/prisma';
 import { runRiskRecalculation } from '../../workers/risk-scorer';
-
-const prisma = new PrismaClient();
 
 export default defineEventHandler(async (event) => {
   const method = getMethod(event);
@@ -10,6 +8,34 @@ export default defineEventHandler(async (event) => {
 
   if (!watchlistId) {
     throw createError({ statusCode: 400, message: 'Invalid watchlist ID' });
+  }
+
+  if (method === 'GET') {
+    try {
+      const watchlist = await prisma.watchlist.findUnique({
+        where: { id: watchlistId },
+      });
+
+      if (!watchlist) {
+        throw createError({ statusCode: 404, message: 'Watchlist not found' });
+      }
+
+      return {
+        id: watchlist.id,
+        name: watchlist.name,
+        description: watchlist.description,
+        products: JSON.parse(watchlist.products || '[]'),
+        minCvssScore: watchlist.minCvssScore,
+        alertOnKevOnly: watchlist.alertOnKevOnly,
+        requirePoC: watchlist.requirePoC,
+        createdAt: watchlist.createdAt,
+        updatedAt: watchlist.updatedAt,
+      };
+    } catch (error: any) {
+      if (error.statusCode) throw error;
+      console.error(`[API] GET /api/watchlists/${watchlistId} error:`, error);
+      throw createError({ statusCode: 500, message: 'Failed to fetch watchlist' });
+    }
   }
 
   if (method === 'PUT') {
