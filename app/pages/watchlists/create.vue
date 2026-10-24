@@ -35,6 +35,22 @@
             class="w-full px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
           ></textarea>
         </div>
+      <!-- Quick Preset Suggestions -->
+      <div class="space-y-2 border-t border-slate-800 pt-6">
+        <label class="block text-xs font-semibold text-slate-400 font-mono uppercase tracking-wider">
+          Quick Preset Additions
+        </label>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            v-for="preset in presets"
+            :key="preset.product"
+            @click="addPreset(preset)"
+            class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs text-cyan-300 font-mono transition-colors"
+          >
+            + {{ preset.vendor }}/{{ preset.product }}
+          </button>
+        </div>
       </div>
 
       <!-- Component Products List -->
@@ -148,8 +164,26 @@ const products = ref([
   { vendor: 'postgresql', product: 'postgresql', versionInput: '14.*', type: 'database' },
 ]);
 
+const presets = [
+  { vendor: 'postgresql', product: 'postgresql', version: '14.*', type: 'database' },
+  { vendor: 'nginx', product: 'nginx', version: '1.24.*', type: 'webserver' },
+  { vendor: 'openssh', product: 'openssh', version: '9.*', type: 'app' },
+  { vendor: 'docker', product: 'docker', version: '24.*', type: 'container' },
+  { vendor: 'ubuntu', product: 'linux', version: '24.04', type: 'os' },
+  { vendor: 'nodejs', product: 'node.js', version: '20.*', type: 'runtime' },
+];
+
 const addProduct = () => {
   products.value.push({ vendor: '', product: '', versionInput: '*', type: 'app' });
+};
+
+const addPreset = (preset) => {
+  products.value.push({
+    vendor: preset.vendor,
+    product: preset.product,
+    versionInput: preset.version,
+    type: preset.type,
+  });
 };
 
 const removeProduct = (idx) => {
