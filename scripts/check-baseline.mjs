@@ -32,9 +32,11 @@ assert.equal((await api('vulnerabilities/' + cve)).cveId, cve);
 const { summary } = await api('dashboard');
 const alerts = await api('alerts');
 assert.equal(summary.watchlistsCount, 1);
-assert.equal(alerts.pagination.total, summary.criticalCount + summary.highCount
-  + summary.mediumCount + summary.lowCount);
-assert.ok(alerts.data.some(alert => alert.vulnerability.cveId === 'CVE-2024-6387'));
+assert.equal(
+  alerts.pagination.total,
+  summary.criticalCount + summary.highCount + summary.mediumCount + summary.lowCount
+);
+assert.ok(alerts.data.some((alert) => alert.vulnerability.cveId === 'CVE-2024-6387'));
 assert.equal((await api('alerts?acknowledged=true')).pagination.total, 0);
 console.log('Seeded dashboard', summary);
 
