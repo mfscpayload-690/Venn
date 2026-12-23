@@ -1,12 +1,13 @@
+import { watchlistInput } from '../../lib/watchlist-input';
 import { prisma } from '../../lib/prisma';
 import { runRiskRecalculation } from '../../workers/risk-scorer';
 
 export default defineEventHandler(async (event) => {
   const method = getMethod(event);
   const idParam = getRouterParam(event, 'id');
-  const watchlistId = parseInt(idParam || '0', 10);
+  const watchlistId = Number(idParam);
 
-  if (!watchlistId) {
+  if (!Number.isSafeInteger(watchlistId) || watchlistId < 1 || !/^\d+$/.test(idParam ?? '')) {
     throw createError({ statusCode: 400, message: 'Invalid watchlist ID' });
   }
 
@@ -39,18 +40,12 @@ export default defineEventHandler(async (event) => {
   }
 
   if (method === 'PUT') {
-    const body = await readBody(event);
+    const input = watchlistInput(await readBody(event), true);
 
     try {
       const updated = await prisma.watchlist.update({
         where: { id: watchlistId },
-        data: {
-          name: body.name ? body.name.trim() : undefined,
-          description: body.description !== undefined ? body.description : undefined,
-          minCvssScore: typeof body.minCvssScore === 'number' ? body.minCvssScore : undefined,
-          alertOnKevOnly: typeof body.alertOnKevOnly === 'boolean' ? body.alertOnKevOnly : undefined,
-          products: Array.isArray(body.products) ? JSON.stringify(body.products) : undefined,
-        },
+        data: input,
       });
 
       runRiskRecalculation().catch((err) => console.error('[API] Async risk recalculation failed:', err));
@@ -64,6 +59,9 @@ export default defineEventHandler(async (event) => {
         updatedAt: updated.updatedAt,
       };
     } catch (error: any) {
+      if (error.code === 'P2002') {
+        throw createError({ statusCode: 409, message: 'A watchlist with this name already exists.' });
+      }
       console.error(`[API] PUT /api/watchlists/${watchlistId} error:`, error);
       throw createError({ statusCode: 500, message: 'Failed to update watchlist' });
     }
