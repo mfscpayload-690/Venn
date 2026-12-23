@@ -92,7 +92,7 @@
               />
             </div>
             <div>
-              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Version Pattern</label>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Versions (comma-separated)</label>
               <input
                 v-model="prod.versionInput"
                 type="text"
@@ -146,6 +146,7 @@
           {{ isSubmitting ? 'Saving Watchlist...' : 'Save Watchlist' }}
         </button>
       </div>
+      <p v-if="saveError" role="alert" class="text-sm text-red-300">{{ saveError }}</p>
     </form>
   </div>
 </template>
@@ -191,13 +192,15 @@ const removeProduct = (idx) => {
   products.value.splice(idx, 1);
 };
 
+const saveError = ref('');
 const submitForm = async () => {
+  saveError.value = '';
   isSubmitting.value = true;
   try {
     const formattedProducts = products.value.map((p) => ({
       vendor: p.vendor.trim(),
       product: p.product.trim(),
-      versions: [p.versionInput ? p.versionInput.trim() : '*'],
+      versions: (p.versionInput.trim() || '*').split(',').map(value => value.trim()),
       type: p.type || 'app',
     }));
 
@@ -214,8 +217,9 @@ const submitForm = async () => {
 
     await router.push('/watchlists');
   } catch (err) {
-    console.error('Failed to save watchlist:', err);
-    alert('Error saving watchlist. Please verify fields.');
+    saveError.value = [400, 409].includes(err.statusCode) && err.data?.message
+      ? err.data.message
+      : 'Unable to save the watchlist. Check your entries and try again.';
   } finally {
     isSubmitting.value = false;
   }
