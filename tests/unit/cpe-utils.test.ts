@@ -40,12 +40,8 @@ describe('CPE Utilities', () => {
   });
 
   it('evaluates watchlist product matching', () => {
-    const vulnProducts = [
-      { vendor: 'postgres', product: 'postgres', version: '14.2' },
-    ];
-    const watchlist = [
-      { vendor: 'postgresql', product: 'postgresql', versions: ['14.*'] },
-    ];
+    const vulnProducts = [{ vendor: 'postgres', product: 'postgres', version: '14.2' }];
+    const watchlist = [{ vendor: 'postgresql', product: 'postgresql', versions: ['14.*'] }];
 
     const match = productMatches(vulnProducts, watchlist);
     expect(match.isMatch).toBe(true);
