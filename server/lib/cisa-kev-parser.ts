@@ -10,7 +10,9 @@ export interface CISAExploitedVuln {
   knownRansomwareCampaignUse: string;
 }
 
-export function parseCISAKEVFeed(jsonResponse: any): CISAExploitedVuln[] {
+type CatalogEntry = Partial<Record<Exclude<keyof CISAExploitedVuln, 'cveId'> | 'cveID', string>>;
+
+export function parseCISAKEVFeed(jsonResponse: { vulnerabilities?: CatalogEntry[] }): CISAExploitedVuln[] {
   const vulnerabilities = jsonResponse?.vulnerabilities || [];
   const results: CISAExploitedVuln[] = [];
 
