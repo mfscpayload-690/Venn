@@ -48,9 +48,14 @@
 
         <!-- User Profile & System Status -->
         <div class="flex items-center space-x-4">
-          <div class="hidden sm:flex items-center space-x-2 text-xs text-slate-400 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-full font-mono">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Feeds Synced</span>
+          <div class="text-xs font-mono text-slate-300" role="status">
+            <template v-if="health?.feeds && !healthError">
+              <div v-for="feed in health.feeds" :key="feed.source"
+                :class="feed.status === 'recent' ? 'text-emerald-400' : 'text-amber-400'">
+                {{ feed.source === 'nvd' ? 'NVD' : 'KEV' }} {{ feed.status }}
+              </div>
+            </template>
+            <span v-else>Feed status unavailable</span>
           </div>
 
           <div class="flex items-center space-x-3 pl-3 border-l border-slate-800">
@@ -93,4 +98,11 @@
 
 <script setup>
 import { ShieldAlert as ShieldAlertIcon } from 'lucide-vue-next';
+
+const { data: health, error: healthError, refresh } = await useFetch('/api/health');
+let timer;
+onMounted(() => {
+  timer = setInterval(() => refresh(), 5 * 60 * 1000);
+});
+onUnmounted(() => clearInterval(timer));
 </script>
