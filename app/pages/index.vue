@@ -28,6 +28,11 @@
       </div>
     </div>
 
+    <p v-if="actionError" role="alert" class="text-sm text-red-300">{{ actionError }}</p>
+    <div v-if="error" role="alert" class="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">
+      Failed to load data. <button class="underline" @click="refresh()">Retry</button>
+    </div>
+    <template v-else>
     <!-- Summary Metrics -->
     <DashboardSummary :summary="data?.summary" />
 
@@ -130,6 +135,7 @@
         </div>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
@@ -142,7 +148,8 @@ import {
   Flame as FlameIcon,
 } from 'lucide-vue-next';
 
-const { data, refresh } = await useFetch('/api/dashboard');
+const actionError = ref('');
+const { data, refresh, error } = await useFetch('/api/dashboard');
 const isRefreshing = ref(false);
 
 const refreshDashboard = async () => {
@@ -152,14 +159,15 @@ const refreshDashboard = async () => {
 };
 
 const acknowledgeAlert = async (alertId) => {
+  actionError.value = '';
   try {
     await $fetch(`/api/alerts/${alertId}/ack`, {
       method: 'POST',
       body: { comment: 'Acknowledged via Dashboard' },
     });
     await refresh();
-  } catch (err) {
-    console.error('Failed to acknowledge alert:', err);
+  } catch {
+    actionError.value = 'Could not acknowledge the alert. Please try again.';
   }
 };
 

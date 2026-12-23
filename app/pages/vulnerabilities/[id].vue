@@ -9,8 +9,9 @@
 
     <!-- Error State -->
     <div v-if="error" class="p-8 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400 text-center">
-      <h2 class="text-lg font-bold">Vulnerability Not Found</h2>
+      <h2 class="text-lg font-bold">Unable to load vulnerability</h2>
       <p class="text-xs mt-1 text-red-300">The requested CVE record could not be retrieved.</p>
+      <button class="underline" @click="refresh()">Retry</button>
     </div>
 
     <!-- Main Detail Card -->
@@ -24,7 +25,7 @@
           </div>
 
           <div class="flex items-center gap-3">
-            <SeverityBadge :severity="data.cvssScore >= 9 ? 'critical' : data.cvssScore >= 7 ? 'high' : 'medium'" :score="data.cvssScore" />
+            <SeverityBadge :severity="severityFor(data.cvssScore)" :score="data.cvssScore" />
             <span
               v-if="data.isKnownExploited"
               class="px-3 py-1 rounded-full text-xs font-bold font-mono bg-red-500/20 text-red-400 border border-red-500/30"
@@ -99,10 +100,11 @@
 </template>
 
 <script setup>
+import { severityFor } from '#shared/severity';
 const route = useRoute();
 const cveId = route.params.id;
 
-const { data, error } = await useFetch(`/api/vulnerabilities/${cveId}`);
+const { data, error, refresh } = await useFetch(`/api/vulnerabilities/${cveId}`);
 
 const formatDate = (dateStr) => {
   if (!dateStr) return 'N/A';

@@ -16,7 +16,11 @@
     </div>
 
     <!-- Watchlist List Cards -->
-    <div v-if="pending" class="p-8 text-center text-slate-400 text-sm">
+    <p v-if="actionError" role="alert" class="text-sm text-red-300">{{ actionError }}</p>
+    <div v-if="error" role="alert" class="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">
+      Failed to load data. <button class="underline" @click="refresh()">Retry</button>
+    </div>
+    <div v-else-if="pending" class="p-8 text-center text-slate-400 text-sm">
       Loading watchlists...
     </div>
 
@@ -92,15 +96,17 @@
 <script setup>
 import { Plus as PlusIcon, Layers as LayersIcon } from 'lucide-vue-next';
 
-const { data, pending, refresh } = await useFetch('/api/watchlists');
+const actionError = ref('');
+const { data, pending, refresh, error } = await useFetch('/api/watchlists');
 
 const deleteWatchlist = async (id) => {
   if (confirm('Are you sure you want to delete this watchlist?')) {
+    actionError.value = '';
     try {
       await $fetch(`/api/watchlists/${id}`, { method: 'DELETE' });
       await refresh();
-    } catch (err) {
-      console.error('Failed to delete watchlist:', err);
+    } catch {
+      actionError.value = 'Could not delete the watchlist. Please try again.';
     }
   }
 };

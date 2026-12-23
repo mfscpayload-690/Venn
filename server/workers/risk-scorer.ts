@@ -25,7 +25,7 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
         for (const vuln of vulnerabilities) {
           const riskResult = calculateRiskScore(vuln, watchlist);
 
-          if (riskResult.score >= (watchlist.minCvssScore || 7.0)) {
+          if (riskResult.score >= (watchlist.minCvssScore ?? 7.0)) {
             // Count severity levels for active unacknowledged posture
             if (riskResult.severity === 'critical') criticalCount++;
             else if (riskResult.severity === 'high') highCount++;

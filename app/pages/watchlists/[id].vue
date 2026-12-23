@@ -13,8 +13,9 @@
     </div>
 
     <div v-else-if="error" class="p-8 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400 text-center">
-      <h3 class="font-bold text-base">Watchlist Not Found</h3>
+      <h3 class="font-bold text-base">Unable to load watchlist</h3>
       <p class="text-xs text-red-300 mt-1">The requested watchlist could not be loaded.</p>
+      <button class="underline" @click="refresh()">Retry</button>
     </div>
 
     <form v-else @submit.prevent="submitForm" class="bg-slate-900/90 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl space-y-6">
@@ -98,7 +99,7 @@
               />
             </div>
             <div>
-              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Version Pattern</label>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Versions (comma-separated)</label>
               <input
                 v-model="prod.versionInput"
                 type="text"
@@ -158,6 +159,7 @@
           {{ isSubmitting ? 'Updating Watchlist...' : 'Save Changes' }}
         </button>
       </div>
+      <p v-if="saveError" role="alert" class="text-sm text-red-300">{{ saveError }}</p>
     </form>
   </div>
 </template>
@@ -169,7 +171,7 @@ const route = useRoute();
 const router = useRouter();
 const watchlistId = route.params.id;
 
-const { data, pending, error } = await useFetch(`/api/watchlists/${watchlistId}`);
+const { data, pending, error, refresh } = await useFetch(`/api/watchlists/${watchlistId}`);
 
 const name = ref('');
 const description = ref('');
@@ -225,13 +227,15 @@ const removeProduct = (idx) => {
   products.value.splice(idx, 1);
 };
 
+const saveError = ref('');
 const submitForm = async () => {
+  saveError.value = '';
   isSubmitting.value = true;
   try {
     const formattedProducts = products.value.map((p) => ({
       vendor: p.vendor.trim(),
       product: p.product.trim(),
-      versions: [p.versionInput ? p.versionInput.trim() : '*'],
+      versions: (p.versionInput.trim() || '*').split(',').map(value => value.trim()),
       type: p.type || 'app',
     }));
 
@@ -248,8 +252,9 @@ const submitForm = async () => {
 
     await router.push('/watchlists');
   } catch (err) {
-    console.error('Failed to update watchlist:', err);
-    alert('Error updating watchlist. Please verify fields.');
+    saveError.value = [400, 409].includes(err.statusCode) && err.data?.message
+      ? err.data.message
+      : 'Unable to save the watchlist. Check your entries and try again.';
   } finally {
     isSubmitting.value = false;
   }
