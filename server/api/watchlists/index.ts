@@ -1,3 +1,4 @@
+import type { WatchlistSummary } from '../../../shared/watchlist';
 import { watchlistInput } from '../../lib/watchlist-input';
 import { prisma } from '../../lib/prisma';
 import { runRiskRecalculation } from '../../workers/risk-scorer';
@@ -40,10 +41,10 @@ export default defineEventHandler(async (event) => {
         orderBy: { createdAt: 'desc' },
       });
 
-      const watchlists = rawWatchlists.map((w: any) => {
+      const watchlists: WatchlistSummary[] = rawWatchlists.map((w) => {
         const products = JSON.parse(w.products || '[]');
-        const criticalCount = w.alerts.filter((a: any) => a.severity === 'critical').length;
-        const highCount = w.alerts.filter((a: any) => a.severity === 'high').length;
+        const criticalCount = w.alerts.filter((a) => a.severity === 'critical').length;
+        const highCount = w.alerts.filter((a) => a.severity === 'high').length;
         const alertCount = w.alerts.length;
 
         return {
@@ -64,7 +65,7 @@ export default defineEventHandler(async (event) => {
       });
 
       return { data: watchlists };
-    } catch (error: any) {
+    } catch (error) {
       console.error('[API] GET /api/watchlists error:', error);
       throw createError({ statusCode: 500, message: 'Failed to fetch watchlists' });
     }
@@ -79,9 +80,7 @@ export default defineEventHandler(async (event) => {
       });
 
       // Async trigger risk recalculation to update alerts for this new watchlist
-      runRiskRecalculation().catch((err) =>
-        console.error('[API] Async risk recalculation failed:', err)
-      );
+      runRiskRecalculation().catch((err) => console.error('[API] Async risk recalculation failed:', err));
 
       return {
         id: watchlist.id,
@@ -91,8 +90,8 @@ export default defineEventHandler(async (event) => {
         minCvssScore: watchlist.minCvssScore,
         createdAt: watchlist.createdAt,
       };
-    } catch (error: any) {
-      if (error.code === 'P2002') {
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'P2002') {
         throw createError({ statusCode: 409, message: 'A watchlist with this name already exists.' });
       }
       console.error('[API] POST /api/watchlists error:', error);

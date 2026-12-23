@@ -10,7 +10,9 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
 
   try {
     const nvdUrl = process.env.NVD_API_URL || 'https://services.nvd.nist.gov/rest/json/cves/2.0';
-    const cisaUrl = process.env.CISA_KEV_URL || 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json';
+    const cisaUrl =
+      process.env.CISA_KEV_URL ||
+      'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json';
 
     // 1. Fetch CISA KEV Feed
     console.log('[WORKER-INGEST] Fetching CISA Known Exploited Vulnerabilities...');
@@ -118,20 +120,19 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
 
     console.log(`[WORKER-INGEST] Ingestion completed successfully! Added: ${added}, Updated: ${updated}`);
     return { added, updated };
-
-  } catch (error: any) {
+  } catch (error) {
     console.error('[WORKER-INGEST] Ingestion failed:', error);
     await prisma.feedMetadata.upsert({
       where: { feedSource: 'nvd' },
       update: {
         lastSyncStatus: 'failed',
-        errorMessage: error?.message || 'Unknown ingestion error',
+        errorMessage: error instanceof Error ? error.message : 'Unknown ingestion error',
       },
       create: {
         feedSource: 'nvd',
         lastSyncTime: new Date(0),
         lastSyncStatus: 'failed',
-        errorMessage: error?.message || 'Unknown ingestion error',
+        errorMessage: error instanceof Error ? error.message : 'Unknown ingestion error',
       },
     });
     throw error;

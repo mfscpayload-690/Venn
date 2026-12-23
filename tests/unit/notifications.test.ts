@@ -25,11 +25,8 @@ describe('Alert Notification Service', () => {
   });
 
   it('formats and posts Slack payload on critical alert', async () => {
-    let capturedBody: any = null;
-    globalThis.fetch = vi.fn().mockImplementation(async (url: string, opts: any) => {
-      capturedBody = JSON.parse(opts.body);
-      return { ok: true, status: 200 } as any;
-    });
+    const post = vi.fn<typeof fetch>().mockResolvedValue(new Response());
+    globalThis.fetch = post;
 
     const result = await sendSlackAlert('https://hooks.slack.com/services/test', {
       cveId: 'CVE-2024-6387',
@@ -41,13 +38,13 @@ describe('Alert Notification Service', () => {
     });
 
     expect(result).toBe(true);
-    expect(capturedBody).not.toBeNull();
+    const capturedBody = JSON.parse(String(post.mock.calls[0]?.[1]?.body));
     expect(capturedBody.text).toContain('CVE-2024-6387');
     expect(capturedBody.text).toContain('CRITICAL');
   });
 
   it('dispatches notifications based on user configuration', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 } as any);
+    globalThis.fetch = vi.fn<typeof fetch>().mockResolvedValue(new Response());
 
     const user = {
       email: 'dev@example.com',

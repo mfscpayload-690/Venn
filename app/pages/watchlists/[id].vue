@@ -12,13 +12,20 @@
       Loading watchlist configuration...
     </div>
 
-    <div v-else-if="error" class="p-8 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400 text-center">
+    <div
+      v-else-if="error"
+      class="p-8 bg-red-500/10 border border-red-500/30 rounded-2xl text-red-400 text-center"
+    >
       <h3 class="font-bold text-base">Unable to load watchlist</h3>
       <p class="text-xs text-red-300 mt-1">The requested watchlist could not be loaded.</p>
       <button class="underline" @click="refresh()">Retry</button>
     </div>
 
-    <form v-else @submit.prevent="submitForm" class="bg-slate-900/90 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl space-y-6">
+    <form
+      v-else
+      class="bg-slate-900/90 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl space-y-6"
+      @submit.prevent="submitForm"
+    >
       <!-- Name & Description -->
       <div class="space-y-4">
         <div>
@@ -52,11 +59,11 @@
         </label>
         <div class="flex flex-wrap gap-2">
           <button
-            type="button"
             v-for="preset in presets"
             :key="preset.product"
-            @click="addPreset(preset)"
+            type="button"
             class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs text-cyan-300 font-mono transition-colors"
+            @click="addPreset(preset)"
           >
             + {{ preset.vendor }}/{{ preset.product }}
           </button>
@@ -71,14 +78,18 @@
           </label>
           <button
             type="button"
-            @click="addProduct"
             class="text-xs font-semibold text-cyan-400 hover:underline inline-flex items-center gap-1"
+            @click="addProduct"
           >
             + Add Another Product
           </button>
         </div>
 
-        <div v-for="(prod, idx) in products" :key="idx" class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+        <div
+          v-for="(prod, idx) in products"
+          :key="idx"
+          class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3"
+        >
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Vendor *</label>
@@ -99,7 +110,9 @@
               />
             </div>
             <div>
-              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Versions (comma-separated)</label>
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1"
+                >Versions (comma-separated)</label
+              >
               <input
                 v-model="prod.versionInput"
                 type="text"
@@ -110,7 +123,11 @@
           </div>
 
           <div v-if="products.length > 1" class="text-right">
-            <button type="button" @click="removeProduct(idx)" class="text-[11px] text-red-400 hover:underline">
+            <button
+              type="button"
+              class="text-[11px] text-red-400 hover:underline"
+              @click="removeProduct(idx)"
+            >
               Remove Component
             </button>
           </div>
@@ -124,7 +141,9 @@
         </label>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Minimum CVSS Score: <strong>{{ minCvssScore }}</strong></label>
+            <label class="block text-xs text-slate-400 mb-1"
+              >Minimum CVSS Score: <strong>{{ minCvssScore }}</strong></label
+            >
             <input
               v-model.number="minCvssScore"
               type="range"
@@ -164,21 +183,22 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+import type { Watchlist, ComponentInput } from '#shared/watchlist';
 import { ref, watch } from 'vue';
 
 const route = useRoute();
 const router = useRouter();
 const watchlistId = route.params.id;
 
-const { data, pending, error, refresh } = await useFetch(`/api/watchlists/${watchlistId}`);
+const { data, pending, error, refresh } = await useFetch<Watchlist>(`/api/watchlists/${watchlistId}`);
 
 const name = ref('');
 const description = ref('');
 const minCvssScore = ref(7.0);
 const alertOnKevOnly = ref(false);
 const isSubmitting = ref(false);
-const products = ref([]);
+const products = ref<ComponentInput[]>([]);
 
 const presets = [
   { vendor: 'postgresql', product: 'postgresql', version: '14.*', type: 'database' },
@@ -189,7 +209,7 @@ const presets = [
   { vendor: 'nodejs', product: 'node.js', version: '20.*', type: 'runtime' },
 ];
 
-const populateFromData = (val) => {
+const populateFromData = (val: Watchlist | null | undefined) => {
   if (!val) return;
   name.value = val.name || '';
   description.value = val.description || '';
@@ -214,7 +234,7 @@ const addProduct = () => {
   products.value.push({ vendor: '', product: '', versionInput: '*', type: 'app' });
 };
 
-const addPreset = (preset) => {
+const addPreset = (preset: (typeof presets)[number]) => {
   products.value.push({
     vendor: preset.vendor,
     product: preset.product,
@@ -223,7 +243,7 @@ const addPreset = (preset) => {
   });
 };
 
-const removeProduct = (idx) => {
+const removeProduct = (idx: number) => {
   products.value.splice(idx, 1);
 };
 
@@ -235,7 +255,7 @@ const submitForm = async () => {
     const formattedProducts = products.value.map((p) => ({
       vendor: p.vendor.trim(),
       product: p.product.trim(),
-      versions: (p.versionInput.trim() || '*').split(',').map(value => value.trim()),
+      versions: (p.versionInput.trim() || '*').split(',').map((value) => value.trim()),
       type: p.type || 'app',
     }));
 
@@ -252,9 +272,7 @@ const submitForm = async () => {
 
     await router.push('/watchlists');
   } catch (err) {
-    saveError.value = [400, 409].includes(err.statusCode) && err.data?.message
-      ? err.data.message
-      : 'Unable to save the watchlist. Check your entries and try again.';
+    saveError.value = watchlistError(err, 'Unable to save the watchlist. Check your entries and try again.');
   } finally {
     isSubmitting.value = false;
   }

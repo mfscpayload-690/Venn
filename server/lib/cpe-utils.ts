@@ -1,3 +1,6 @@
+import type { ProductItem } from '../../shared/watchlist';
+export type { ProductItem } from '../../shared/watchlist';
+
 export interface ParsedCPE {
   part: 'a' | 'o' | 'h' | string; // a=app, o=os, h=hardware
   vendor: string;
@@ -8,19 +11,14 @@ export interface ParsedCPE {
   language?: string;
 }
 
-export interface ProductItem {
-  vendor: string;
-  product: string;
-  version?: string;
-  versions?: string[];
-  type?: string;
-}
-
 /**
  * Normalizes vendor name aliases (e.g. postgresql <-> postgres)
  */
 export function normalizeVendor(vendor: string): string {
-  const clean = vendor.toLowerCase().trim().replace(/[\s_\-]/g, '');
+  const clean = vendor
+    .toLowerCase()
+    .trim()
+    .replace(/[\s_-]/g, '');
   const aliases: Record<string, string[]> = {
     postgresql: ['postgres', 'pg', 'postgresql'],
     microsoft: ['msft', 'ms', 'microsoft'],
@@ -46,7 +44,10 @@ export function normalizeVendor(vendor: string): string {
  * Normalizes product name aliases
  */
 export function normalizeProduct(product: string): string {
-  const clean = product.toLowerCase().trim().replace(/[\s_\-]/g, '');
+  const clean = product
+    .toLowerCase()
+    .trim()
+    .replace(/[\s_-]/g, '');
   const aliases: Record<string, string[]> = {
     postgresql: ['postgres', 'pg', 'postgresql'],
     linux: ['kernel', 'linuxkernel', 'linux'],
@@ -121,7 +122,6 @@ export function productMatches(
   watchlistProducts: ProductItem[]
 ): { isMatch: boolean; isVersionMatch: boolean } {
   let isProductMatch = false;
-  let isVersionMatch = false;
 
   for (const vulnProd of vulnProducts) {
     const normVulnVendor = normalizeVendor(vulnProd.vendor);
@@ -138,7 +138,6 @@ export function productMatches(
         const watchVersions = watchProd.versions || (watchProd.version ? [watchProd.version] : ['*']);
         for (const wVer of watchVersions) {
           if (matchVersion(vulnVer, wVer)) {
-            isVersionMatch = true;
             return { isMatch: true, isVersionMatch: true };
           }
         }
@@ -146,7 +145,7 @@ export function productMatches(
     }
   }
 
-  return { isMatch: isProductMatch, isVersionMatch: isProductMatch && isVersionMatch };
+  return { isMatch: isProductMatch, isVersionMatch: false };
 }
 
 /**

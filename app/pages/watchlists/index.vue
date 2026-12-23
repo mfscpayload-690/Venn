@@ -4,7 +4,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-white tracking-tight">Monitored Stack Watchlists</h1>
-        <p class="text-xs text-slate-400">Define technology components to automatically match against incoming threat intelligence feeds.</p>
+        <p class="text-xs text-slate-400">
+          Define technology components to automatically match against incoming threat intelligence feeds.
+        </p>
       </div>
       <NuxtLink
         to="/watchlists/create"
@@ -20,15 +22,18 @@
     <div v-if="error" role="alert" class="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">
       Failed to load data. <button class="underline" @click="refresh()">Retry</button>
     </div>
-    <div v-else-if="pending" class="p-8 text-center text-slate-400 text-sm">
-      Loading watchlists...
-    </div>
+    <div v-else-if="pending" class="p-8 text-center text-slate-400 text-sm">Loading watchlists...</div>
 
-    <div v-else-if="!data?.data?.length" class="p-12 text-center bg-slate-900/90 border border-slate-800 rounded-2xl space-y-4">
+    <div
+      v-else-if="!data?.data?.length"
+      class="p-12 text-center bg-slate-900/90 border border-slate-800 rounded-2xl space-y-4"
+    >
       <LayersIcon class="w-12 h-12 text-slate-600 mx-auto" />
       <div class="space-y-1">
         <h3 class="text-base font-bold text-white">No Active Watchlists</h3>
-        <p class="text-xs text-slate-400">Create a watchlist to start tracking vulnerabilities in PostgreSQL, Nginx, Linux, etc.</p>
+        <p class="text-xs text-slate-400">
+          Create a watchlist to start tracking vulnerabilities in PostgreSQL, Nginx, Linux, etc.
+        </p>
       </div>
       <NuxtLink
         to="/watchlists/create"
@@ -47,7 +52,9 @@
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-bold text-white">{{ wl.name }}</h3>
-            <span class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+            <span
+              class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
+            >
               {{ wl.productCount }} Component{{ wl.productCount !== 1 ? 's' : '' }}
             </span>
           </div>
@@ -63,27 +70,26 @@
               :key="idx"
               class="px-2 py-0.5 rounded bg-slate-950 text-slate-300 font-mono text-[11px] border border-slate-800"
             >
-              {{ prod.vendor }}/{{ prod.product }} <span class="text-amber-400">({{ prod.versions ? prod.versions.join(', ') : '*' }})</span>
+              {{ prod.vendor }}/{{ prod.product }}
+              <span class="text-amber-400">({{ prod.versions ? prod.versions.join(', ') : '*' }})</span>
             </span>
           </div>
         </div>
 
-        <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between text-xs text-slate-400">
+        <div
+          class="border-t border-slate-800/80 pt-4 flex items-center justify-between text-xs text-slate-400"
+        >
           <div>
-            <span>Active Alerts: <strong class="text-red-400 font-mono">{{ wl.alertCount }}</strong></span>
+            <span
+              >Active Alerts: <strong class="text-red-400 font-mono">{{ wl.alertCount }}</strong></span
+            >
           </div>
 
           <div class="flex items-center gap-3">
-            <NuxtLink
-              :to="`/watchlists/${wl.id}`"
-              class="text-cyan-400 hover:text-cyan-300 font-semibold"
-            >
+            <NuxtLink :to="`/watchlists/${wl.id}`" class="text-cyan-400 hover:text-cyan-300 font-semibold">
               Edit
             </NuxtLink>
-            <button
-              @click="deleteWatchlist(wl.id)"
-              class="text-red-400 hover:text-red-300 font-semibold"
-            >
+            <button class="text-red-400 hover:text-red-300 font-semibold" @click="deleteWatchlist(wl.id)">
               Delete
             </button>
           </div>
@@ -93,13 +99,14 @@
   </div>
 </template>
 
-<script setup>
-import { Plus as PlusIcon, Layers as LayersIcon } from 'lucide-vue-next';
+<script setup lang="ts">
+import type { WatchlistSummary } from '#shared/watchlist';
+import { Plus as PlusIcon, Layers as LayersIcon } from '@lucide/vue';
 
 const actionError = ref('');
-const { data, pending, refresh, error } = await useFetch('/api/watchlists');
+const { data, pending, refresh, error } = await useFetch<{ data: WatchlistSummary[] }>('/api/watchlists');
 
-const deleteWatchlist = async (id) => {
+const deleteWatchlist = async (id: number) => {
   if (confirm('Are you sure you want to delete this watchlist?')) {
     actionError.value = '';
     try {

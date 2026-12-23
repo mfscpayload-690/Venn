@@ -16,8 +16,7 @@ export async function sendSlackAlert(
 ): Promise<boolean> {
   if (!webhookUrl) return false;
 
-  const severityEmoji =
-    payload.severity === 'critical' ? '🚨' : payload.severity === 'high' ? '⚠️' : 'ℹ️';
+  const severityEmoji = payload.severity === 'critical' ? '🚨' : payload.severity === 'high' ? '⚠️' : 'ℹ️';
 
   const body = {
     text: `${severityEmoji} *[Venn Alert]* ${payload.cveId} (${payload.severity.toUpperCase()} - ${payload.riskScore.toFixed(1)}) affecting ${payload.watchlistName}`,

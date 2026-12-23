@@ -1,3 +1,4 @@
+import type { ProductItem } from '../../../shared/watchlist';
 import { prisma } from '../../lib/prisma';
 
 export default defineEventHandler(async (event) => {
@@ -18,11 +19,11 @@ export default defineEventHandler(async (event) => {
 
     return {
       ...vuln,
-      affectedProducts: JSON.parse(vuln.affectedProducts || '[]'),
-      references: JSON.parse(vuln.references || '[]'),
+      affectedProducts: JSON.parse(vuln.affectedProducts || '[]') as ProductItem[],
+      references: JSON.parse(vuln.references || '[]') as { url: string; type: string }[],
     };
-  } catch (error: any) {
-    if (error.statusCode) throw error;
+  } catch (error) {
+    if (error instanceof Error && 'statusCode' in error && error.statusCode) throw error;
     console.error(`[API] GET /api/vulnerabilities/${cveId} error:`, error);
     throw createError({ statusCode: 500, message: 'Failed to retrieve vulnerability detail' });
   }

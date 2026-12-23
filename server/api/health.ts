@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
     ]);
     const now = Date.now();
     const feeds = Object.entries(freshnessHours).map(([source, hours]) => {
-      const record = records.find(row => row.feedSource === source);
+      const record = records.find((row) => row.feedSource === source);
       const time = record?.lastSyncTime.getTime() ?? 0;
       let status = 'unknown';
       if (record?.lastSyncStatus === 'failed') status = 'failed';

@@ -1,4 +1,5 @@
-import { parseCPE23, deduplicateProducts, ProductItem } from './cpe-utils';
+import type { ProductItem } from './cpe-utils';
+import { parseCPE23, deduplicateProducts } from './cpe-utils';
 
 export interface ParsedCVEItem {
   cveId: string;
@@ -11,7 +12,26 @@ export interface ParsedCVEItem {
   references: Array<{ url: string; type: string }>;
 }
 
-export function parseNVDItem(item: any): ParsedCVEItem | null {
+interface NvdRecord {
+  cve?: {
+    id: string;
+    published?: string;
+    lastModified?: string;
+    descriptions?: { lang: string; value: string }[];
+    metrics?: Partial<
+      Record<
+        'cvssMetricV31' | 'cvssMetricV30' | 'cvssMetricV2',
+        { cvssData?: { baseScore: number; vectorString?: string } }[]
+      >
+    >;
+    configurations?: {
+      nodes?: { negate?: boolean; cpeMatch?: { vulnerable?: boolean; criteria: string }[] }[];
+    }[];
+    references?: { url: string; tags?: string[] }[];
+  };
+}
+
+export function parseNVDItem(item: NvdRecord): ParsedCVEItem | null {
   if (!item || !item.cve || !item.cve.id) {
     return null;
   }
@@ -19,7 +39,7 @@ export function parseNVDItem(item: any): ParsedCVEItem | null {
   const cve = item.cve;
   const cveId = cve.id;
   const description =
-    cve.descriptions?.find((d: any) => d.lang === 'en')?.value ||
+    cve.descriptions?.find((d) => d.lang === 'en')?.value ||
     cve.descriptions?.[0]?.value ||
     'No description available';
 
@@ -60,7 +80,7 @@ export function parseNVDItem(item: any): ParsedCVEItem | null {
   }
 
   // Extract references
-  const references: Array<{ url: string; type: string }> = (cve.references || []).map((ref: any) => {
+  const references: Array<{ url: string; type: string }> = (cve.references || []).map((ref) => {
     const tags = ref.tags || [];
     let type = 'reference';
     if (tags.includes('Patch') || tags.includes('Vendor Advisory')) {
@@ -86,7 +106,7 @@ export function parseNVDItem(item: any): ParsedCVEItem | null {
   };
 }
 
-export function parseNVDFeedResponse(jsonResponse: any): ParsedCVEItem[] {
+export function parseNVDFeedResponse(jsonResponse: { vulnerabilities?: NvdRecord[] }): ParsedCVEItem[] {
   const vulnerabilities = jsonResponse?.vulnerabilities || [];
   const results: ParsedCVEItem[] = [];
 

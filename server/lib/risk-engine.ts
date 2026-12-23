@@ -1,4 +1,5 @@
-import { ProductItem, productMatches } from './cpe-utils';
+import type { ProductItem } from './cpe-utils';
+import { productMatches } from './cpe-utils';
 
 export interface VulnerabilityInput {
   cvssScore: number;
@@ -29,10 +30,7 @@ export interface RiskScoreResult {
   };
 }
 
-export function calculateRiskScore(
-  vuln: VulnerabilityInput,
-  watchlist: WatchlistInput
-): RiskScoreResult {
+export function calculateRiskScore(vuln: VulnerabilityInput, watchlist: WatchlistInput): RiskScoreResult {
   // Parsing JSON inputs if provided as stringified JSON (from SQLite)
   const vulnProducts: ProductItem[] =
     typeof vuln.affectedProducts === 'string'
@@ -45,9 +43,7 @@ export function calculateRiskScore(
       : watchlist.products || [];
 
   const references: Array<{ url: string; type: string }> =
-    typeof vuln.references === 'string'
-      ? JSON.parse(vuln.references || '[]')
-      : vuln.references || [];
+    typeof vuln.references === 'string' ? JSON.parse(vuln.references || '[]') : vuln.references || [];
 
   // ===== 1. Base Score =====
   const baseScore = Math.max(0, Math.min(10, vuln.cvssScore || 0));
@@ -56,7 +52,7 @@ export function calculateRiskScore(
   const kevBoost = vuln.isKnownExploited ? 1.3 : 1.0;
 
   // ===== 3. PoC / Exploit Maturity Boost =====
-  let pocBoost = 1.0;
+  let pocBoost: number;
   switch (vuln.exploitMaturity?.toUpperCase()) {
     case 'ACTIVE_EXPLOITATION':
       pocBoost = 1.5;
@@ -107,8 +103,7 @@ export function calculateRiskScore(
   const patchReduction = hasPatch ? 0.85 : 1.0;
 
   // ===== Final Score Calculation =====
-  let finalScore =
-    baseScore * kevBoost * pocBoost * recencyBoost * relevanceMultiplier * patchReduction;
+  let finalScore = baseScore * kevBoost * pocBoost * recencyBoost * relevanceMultiplier * patchReduction;
 
   finalScore = Math.min(10.0, Math.round(finalScore * 100) / 100);
 

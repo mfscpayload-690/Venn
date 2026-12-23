@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
       acknowledgedAt: alert.acknowledgedAt,
       comment: alert.comment,
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error(`[API] POST /api/alerts/${alertId}/ack error:`, error);
     throw createError({ statusCode: 500, message: 'Failed to acknowledge alert' });
   }
