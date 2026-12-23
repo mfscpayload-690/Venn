@@ -16,24 +16,32 @@
           <SearchIcon class="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
           <input
             v-model="search"
-            @input="onSearchInput"
             type="text"
             placeholder="Search CVE ID (e.g. CVE-2024-6387), summary or description..."
             class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
+            @input="onSearchInput"
           />
         </div>
 
         <!-- Filter Selectors -->
         <div class="flex flex-wrap items-center gap-3">
-          <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-xs text-slate-300">
-            <input type="checkbox" v-model="isKnownExploited" @change="fetchData" class="accent-cyan-500 rounded" />
+          <label
+            class="inline-flex items-center gap-2 cursor-pointer bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-xs text-slate-300"
+          >
+            <input
+              v-model="isKnownExploited"
+              type="checkbox"
+              class="accent-cyan-500 rounded"
+              @change="fetchData"
+            />
             <span class="font-mono text-red-400 font-bold">CISA KEV Only</span>
           </label>
 
           <select
-            v-model="scoreFilter" aria-label="Severity"
-            @change="fetchData"
+            v-model="scoreFilter"
+            aria-label="Severity"
             class="bg-slate-950 border border-slate-800 text-xs text-slate-300 px-3 py-2 rounded-xl focus:outline-none focus:border-cyan-500"
+            @change="fetchData"
           >
             <option value="">All severities</option>
             <optgroup label="Minimum CVSS">
@@ -67,7 +75,9 @@
 
       <div v-else class="overflow-x-auto">
         <table class="w-full text-left text-xs text-slate-300">
-          <thead class="bg-slate-950 border-b border-slate-800 text-slate-400 uppercase tracking-wider font-mono">
+          <thead
+            class="bg-slate-950 border-b border-slate-800 text-slate-400 uppercase tracking-wider font-mono"
+          >
             <tr>
               <th class="p-4">CVE ID</th>
               <th class="p-4">Severity & Score</th>
@@ -91,7 +101,7 @@
                 {{ item.description }}
               </td>
               <td class="p-4 whitespace-nowrap font-mono text-[11px] text-slate-400">
-                <div v-if="item.affectedProducts?.length">
+                <div v-if="item.affectedProducts[0]">
                   <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
                     {{ item.affectedProducts[0].vendor }}/{{ item.affectedProducts[0].product }}
                   </span>
@@ -118,22 +128,26 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div v-if="data?.pagination" class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs text-slate-400">
+      <div
+        v-if="data?.pagination"
+        class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs text-slate-400"
+      >
         <div>
-          Showing page <strong>{{ data.pagination.page }}</strong> of <strong>{{ data.pagination.pages || 1 }}</strong> ({{ data.pagination.total }} total)
+          Showing page <strong>{{ data.pagination.page }}</strong> of
+          <strong>{{ data.pagination.pages || 1 }}</strong> ({{ data.pagination.total }} total)
         </div>
         <div class="flex items-center space-x-2">
           <button
             :disabled="page <= 1"
-            @click="prevPage"
             class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-slate-200"
+            @click="prevPage"
           >
             Previous
           </button>
           <button
             :disabled="page >= (data.pagination.pages || 1)"
-            @click="nextPage"
             class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed text-slate-200"
+            @click="nextPage"
           >
             Next
           </button>
@@ -143,10 +157,10 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { severityFor } from '#shared/severity';
 import { ref } from 'vue';
-import { Search as SearchIcon } from 'lucide-vue-next';
+import { Search as SearchIcon } from '@lucide/vue';
 
 const search = ref('');
 const isKnownExploited = ref(false);
@@ -158,7 +172,7 @@ const { data, pending, refresh, error } = await useFetch('/api/vulnerabilities',
   query: {
     search,
     isKnownExploited,
-    severity: computed(() => minimum.value ? undefined : scoreFilter.value),
+    severity: computed(() => (minimum.value ? undefined : scoreFilter.value)),
     cvssMin: minimum,
     page,
     limit: 15,
@@ -166,7 +180,7 @@ const { data, pending, refresh, error } = await useFetch('/api/vulnerabilities',
   watch: false,
 });
 
-let debounceTimer = null;
+let debounceTimer: ReturnType<typeof setTimeout>;
 const onSearchInput = () => {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
@@ -196,7 +210,7 @@ const nextPage = () => {
   }
 };
 
-const formatDate = (dateStr) => {
+const formatDate = (dateStr: string) => {
   if (!dateStr) return 'N/A';
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short',
