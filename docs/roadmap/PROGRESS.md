@@ -10,7 +10,7 @@ Keep issues open until their acceptance checks pass.
 | --- | --- | --- |
 | 00 | Verified | [Fresh checkout, fixtures and route smoke checks](phases/PHASE_00.md) |
 | 01 | Verified | [Critical fixes and remaining scope](phases/PHASE_01.md) |
-| 02 | Pending | Pinned toolchain and clean lint, type, build and CI checks |
+| 02 | Verified locally | [Engineering checks and CI foundation](phases/PHASE_02.md) |
 | 03 | Pending | Reviewed applicability and score fixtures including XZ exclusion. Functional MVP |
 | 04 | Pending | PostgreSQL migration reconciliation and restore |
 | 05 | Pending | Two-user isolation and session revocation |
@@ -28,6 +28,6 @@ Keep issues open until their acceptance checks pass.
 
 ## Next up
 
-Phase 02 covers tooling, lint, type checks and the initial CI pipeline.
+Phase 03 covers product applicability, version matching and risk scoring.
 RISK-07, SEC-07 and FEED-09 remain open for their later phases. Keep the
 recorded false positive visible until Phase 03 changes matching semantics.
