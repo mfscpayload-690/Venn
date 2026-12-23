@@ -1,16 +1,26 @@
 <template>
-  <div class="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+  <div
+    class="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col selection:bg-cyan-500 selection:text-slate-950"
+  >
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-950/80 border-b border-slate-800/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <!-- Logo & Brand -->
         <NuxtLink to="/" class="flex items-center space-x-3 group">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div
+            class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-200"
+          >
             <ShieldAlertIcon class="w-5 h-5 text-white" />
           </div>
           <div>
-            <span class="font-extrabold text-xl tracking-tight text-white group-hover:text-cyan-400 transition-colors">Venn</span>
-            <span class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono font-medium">PVIP v1.0</span>
+            <span
+              class="font-extrabold text-xl tracking-tight text-white group-hover:text-cyan-400 transition-colors"
+              >Venn</span
+            >
+            <span
+              class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono font-medium"
+              >PVIP v1.0</span
+            >
           </div>
         </NuxtLink>
 
@@ -19,28 +29,44 @@
           <NuxtLink
             to="/"
             class="px-3.5 py-2 rounded-lg text-sm font-medium transition-all"
-            :class="$route.path === '/' ? 'bg-slate-800 text-cyan-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'"
+            :class="
+              $route.path === '/'
+                ? 'bg-slate-800 text-cyan-400 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+            "
           >
             Dashboard
           </NuxtLink>
           <NuxtLink
             to="/vulnerabilities"
             class="px-3.5 py-2 rounded-lg text-sm font-medium transition-all"
-            :class="$route.path.startsWith('/vulnerabilities') ? 'bg-slate-800 text-cyan-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'"
+            :class="
+              $route.path.startsWith('/vulnerabilities')
+                ? 'bg-slate-800 text-cyan-400 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+            "
           >
             Vulnerabilities
           </NuxtLink>
           <NuxtLink
             to="/watchlists"
             class="px-3.5 py-2 rounded-lg text-sm font-medium transition-all"
-            :class="$route.path.startsWith('/watchlists') ? 'bg-slate-800 text-cyan-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'"
+            :class="
+              $route.path.startsWith('/watchlists')
+                ? 'bg-slate-800 text-cyan-400 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+            "
           >
             Watchlists
           </NuxtLink>
           <NuxtLink
             to="/alerts"
             class="px-3.5 py-2 rounded-lg text-sm font-medium transition-all"
-            :class="$route.path.startsWith('/alerts') ? 'bg-slate-800 text-cyan-400 shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'"
+            :class="
+              $route.path.startsWith('/alerts')
+                ? 'bg-slate-800 text-cyan-400 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+            "
           >
             Alerts Hub
           </NuxtLink>
@@ -49,9 +75,12 @@
         <!-- User Profile & System Status -->
         <div class="flex items-center space-x-4">
           <div class="text-xs font-mono text-slate-300" role="status">
-            <template v-if="health?.feeds && !healthError">
-              <div v-for="feed in health.feeds" :key="feed.source"
-                :class="feed.status === 'recent' ? 'text-emerald-400' : 'text-amber-400'">
+            <template v-if="health && 'feeds' in health && !healthError">
+              <div
+                v-for="feed in health.feeds"
+                :key="feed.source"
+                :class="feed.status === 'recent' ? 'text-emerald-400' : 'text-amber-400'"
+              >
                 {{ feed.source === 'nvd' ? 'NVD' : 'KEV' }} {{ feed.status }}
               </div>
             </template>
@@ -80,7 +109,9 @@
 
     <!-- Footer -->
     <footer class="border-t border-slate-800/80 bg-slate-950/60 py-6">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500"
+      >
         <div>
           <span>Project Venn — Personal Vulnerability Intelligence Platform</span>
         </div>
@@ -96,11 +127,11 @@
   </div>
 </template>
 
-<script setup>
-import { ShieldAlert as ShieldAlertIcon } from 'lucide-vue-next';
+<script setup lang="ts">
+import { ShieldAlert as ShieldAlertIcon } from '@lucide/vue';
 
 const { data: health, error: healthError, refresh } = await useFetch('/api/health');
-let timer;
+let timer: ReturnType<typeof setInterval>;
 onMounted(() => {
   timer = setInterval(() => refresh(), 5 * 60 * 1000);
 });
