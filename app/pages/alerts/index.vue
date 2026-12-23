@@ -21,7 +21,10 @@
     </div>
 
     <!-- Alert Cards List -->
-    <div v-if="pending" class="p-8 text-center text-slate-400 text-sm">
+    <div v-if="error" role="alert" class="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">
+      Failed to load data. <button class="underline" @click="refresh()">Retry</button>
+    </div>
+    <div v-else-if="pending" class="p-8 text-center text-slate-400 text-sm">
       Loading alerts...
     </div>
 
@@ -96,6 +99,7 @@
         <h3 class="text-base font-bold text-white">Acknowledge Alert {{ selectedAlert.vulnerability.cveId }}</h3>
         <p class="text-xs text-slate-400">Add an optional remediation note or ticket reference before marking as acknowledged.</p>
 
+        <p v-if="actionError" role="alert" class="text-sm text-red-300">{{ actionError }}</p>
         <textarea
           v-model="ackComment"
           rows="3"
@@ -130,7 +134,8 @@ const acknowledgedFilter = ref('false');
 const selectedAlert = ref(null);
 const ackComment = ref('');
 
-const { data, pending, refresh } = await useFetch('/api/alerts', {
+const actionError = ref('');
+const { data, pending, refresh, error } = await useFetch('/api/alerts', {
   query: {
     acknowledged: acknowledgedFilter,
   },
@@ -141,12 +146,14 @@ const fetchAlerts = () => {
 };
 
 const openAckModal = (alert) => {
+  actionError.value = '';
   selectedAlert.value = alert;
   ackComment.value = '';
 };
 
 const confirmAck = async () => {
   if (!selectedAlert.value) return;
+  actionError.value = '';
   try {
     await $fetch(`/api/alerts/${selectedAlert.value.id}/ack`, {
       method: 'POST',
@@ -154,8 +161,8 @@ const confirmAck = async () => {
     });
     selectedAlert.value = null;
     await refresh();
-  } catch (err) {
-    console.error('Failed to acknowledge alert:', err);
+  } catch {
+    actionError.value = 'Could not acknowledge the alert. Please try again.';
   }
 };
 
