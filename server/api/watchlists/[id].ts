@@ -1,3 +1,4 @@
+import type { Watchlist } from '../../../shared/watchlist';
 import { watchlistInput } from '../../lib/watchlist-input';
 import { prisma } from '../../lib/prisma';
 import { runRiskRecalculation } from '../../workers/risk-scorer';
@@ -31,9 +32,9 @@ export default defineEventHandler(async (event) => {
         requirePoC: watchlist.requirePoC,
         createdAt: watchlist.createdAt,
         updatedAt: watchlist.updatedAt,
-      };
-    } catch (error: any) {
-      if (error.statusCode) throw error;
+      } satisfies Watchlist & { createdAt: Date; updatedAt: Date };
+    } catch (error) {
+      if (error instanceof Error && 'statusCode' in error && error.statusCode) throw error;
       console.error(`[API] GET /api/watchlists/${watchlistId} error:`, error);
       throw createError({ statusCode: 500, message: 'Failed to fetch watchlist' });
     }
@@ -58,8 +59,8 @@ export default defineEventHandler(async (event) => {
         minCvssScore: updated.minCvssScore,
         updatedAt: updated.updatedAt,
       };
-    } catch (error: any) {
-      if (error.code === 'P2002') {
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'P2002') {
         throw createError({ statusCode: 409, message: 'A watchlist with this name already exists.' });
       }
       console.error(`[API] PUT /api/watchlists/${watchlistId} error:`, error);
@@ -74,7 +75,7 @@ export default defineEventHandler(async (event) => {
       });
 
       return { message: 'Watchlist deleted successfully' };
-    } catch (error: any) {
+    } catch (error) {
       console.error(`[API] DELETE /api/watchlists/${watchlistId} error:`, error);
       throw createError({ statusCode: 500, message: 'Failed to delete watchlist' });
     }
