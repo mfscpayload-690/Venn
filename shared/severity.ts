@@ -6,6 +6,7 @@ export const severityBands = {
 };
 
 export function severityFor(score: number) {
-  return Object.entries(severityBands).find(([, band]) =>
-    score >= band.gte && score < band.lt)?.[0] ?? 'unknown';
+  return (
+    Object.entries(severityBands).find(([, band]) => score >= band.gte && score < band.lt)?.[0] ?? 'unknown'
+  );
 }
