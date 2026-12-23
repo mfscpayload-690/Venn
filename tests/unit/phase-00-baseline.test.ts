@@ -9,33 +9,43 @@ const nvdPage = {
   startIndex: 0,
   resultsPerPage: 1,
   totalResults: 2,
-  vulnerabilities: [{
-    cve: {
-      id: cveId,
-      published: '2024-03-29T00:00:00Z',
-      lastModified: '2024-04-02T00:00:00Z',
-      descriptions: [{ lang: 'en', value: 'XZ fixture' }],
-      metrics: { cvssMetricV31: [{ cvssData: { baseScore: 10 } }] },
-      configurations: [{ nodes: [{
-        cpeMatch: ['5.6.0', '5.6.1'].map(version => ({
-          vulnerable: true,
-          criteria: `cpe:2.3:a:tukaani:xz:${version}:*:*:*:*:*:*:*`,
-        })),
-      }] }],
-      references: [{ url: 'https://example.org/fix', tags: ['Patch'] }],
+  vulnerabilities: [
+    {
+      cve: {
+        id: cveId,
+        published: '2024-03-29T00:00:00Z',
+        lastModified: '2024-04-02T00:00:00Z',
+        descriptions: [{ lang: 'en', value: 'XZ fixture' }],
+        metrics: { cvssMetricV31: [{ cvssData: { baseScore: 10 } }] },
+        configurations: [
+          {
+            nodes: [
+              {
+                cpeMatch: ['5.6.0', '5.6.1'].map((version) => ({
+                  vulnerable: true,
+                  criteria: `cpe:2.3:a:tukaani:xz:${version}:*:*:*:*:*:*:*`,
+                })),
+              },
+            ],
+          },
+        ],
+        references: [{ url: 'https://example.org/fix', tags: ['Patch'] }],
+      },
     },
-  }],
+  ],
 };
 
 const kevCatalog = {
-  vulnerabilities: [{
-    cveID: cveId,
-    vendorProject: 'Tukaani',
-    product: 'XZ',
-    dateAdded: '2024-04-03',
-    dueDate: '2024-04-24',
-    requiredAction: 'Review the vendor guidance',
-  }],
+  vulnerabilities: [
+    {
+      cveID: cveId,
+      vendorProject: 'Tukaani',
+      product: 'XZ',
+      dateAdded: '2024-04-03',
+      dueDate: '2024-04-24',
+      requiredAction: 'Review the vendor guidance',
+    },
+  ],
 };
 
 describe('Phase 0 offline fixtures', () => {
@@ -56,12 +66,14 @@ describe('Phase 0 offline fixtures', () => {
   });
 
   it('maps the KEV identifier and dates independently of NVD', () => {
-    expect(parseCISAKEVFeed(kevCatalog)).toMatchObject([{
-      cveId,
-      dateAdded: new Date('2024-04-03T00:00:00Z'),
-      dueDate: new Date('2024-04-24T00:00:00Z'),
-      requiredAction: 'Review the vendor guidance',
-    }]);
+    expect(parseCISAKEVFeed(kevCatalog)).toMatchObject([
+      {
+        cveId,
+        dateAdded: new Date('2024-04-03T00:00:00Z'),
+        dueDate: new Date('2024-04-24T00:00:00Z'),
+        requiredAction: 'Review the vendor guidance',
+      },
+    ]);
   });
 
   it('characterizes RISK-01 until Phase 3 excludes unrelated products', () => {
@@ -69,13 +81,16 @@ describe('Phase 0 offline fixtures', () => {
     vi.setSystemTime(new Date('2026-12-23T00:00:00Z'));
     const [record] = parseNVDFeedResponse(nvdPage);
     if (!record) throw new Error('Missing NVD fixture');
-    const result = calculateRiskScore({
-      ...record,
-      isKnownExploited: true,
-      exploitMaturity: 'ACTIVE_EXPLOITATION',
-    }, {
-      products: [{ vendor: 'postgresql', product: 'postgresql', versions: ['14.*'] }],
-    });
+    const result = calculateRiskScore(
+      {
+        ...record,
+        isKnownExploited: true,
+        exploitMaturity: 'ACTIVE_EXPLOITATION',
+      },
+      {
+        products: [{ vendor: 'postgresql', product: 'postgresql', versions: ['14.*'] }],
+      }
+    );
 
     // Observed false positive. Replace with an exclusion assertion when RISK-01 ships.
     expect(result.factors.relevanceMultiplier).toBe(0.5);
