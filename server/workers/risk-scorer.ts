@@ -133,9 +133,10 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
       snapshotsCreated++;
     }
 
-    console.log(`[WORKER-RISK] Risk recalculation complete! Alerts: ${alertsProcessed}, Snapshots: ${snapshotsCreated}`);
+    console.log(
+      `[WORKER-RISK] Risk recalculation complete! Alerts: ${alertsProcessed}, Snapshots: ${snapshotsCreated}`
+    );
     return { alertsProcessed, snapshotsCreated };
-
   } catch (error) {
     console.error('[WORKER-RISK] Risk recalculation failed:', error);
     throw error;
