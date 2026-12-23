@@ -4,7 +4,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-white tracking-tight">Vulnerability Corpus</h1>
-        <p class="text-xs text-slate-400">Search and filter over 300,000 vulnerability records from NVD & CISA KEV.</p>
+        <p class="text-xs text-slate-400">Search the locally available vulnerability records.</p>
       </div>
     </div>
 
@@ -18,27 +18,35 @@
             v-model="search"
             @input="onSearchInput"
             type="text"
-            placeholder="Search CVE ID (e.g. CVE-2024-6387), vendor, product, or description..."
+            placeholder="Search CVE ID (e.g. CVE-2024-6387), summary or description..."
             class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
           />
         </div>
 
         <!-- Filter Selectors -->
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-950 border border-slate-800 px-3 py-2 rounded-xl text-xs text-slate-300">
             <input type="checkbox" v-model="isKnownExploited" @change="fetchData" class="accent-cyan-500 rounded" />
             <span class="font-mono text-red-400 font-bold">CISA KEV Only</span>
           </label>
 
           <select
-            v-model="minCvss"
+            v-model="scoreFilter" aria-label="Severity"
             @change="fetchData"
             class="bg-slate-950 border border-slate-800 text-xs text-slate-300 px-3 py-2 rounded-xl focus:outline-none focus:border-cyan-500"
           >
-            <option value="0">All CVSS Scores</option>
-            <option value="9">Critical (9.0+)</option>
-            <option value="7">High (7.0+)</option>
-            <option value="4">Medium (4.0+)</option>
+            <option value="">All severities</option>
+            <optgroup label="Minimum CVSS">
+              <option value="9">9.0+</option>
+              <option value="7">7.0+</option>
+              <option value="4">4.0+</option>
+            </optgroup>
+            <optgroup label="Exact severity">
+              <option value="critical">Critical (9–10)</option>
+              <option value="high">High (7–8.9)</option>
+              <option value="medium">Medium (4–6.9)</option>
+              <option value="low">Low (&lt;4)</option>
+            </optgroup>
           </select>
         </div>
       </div>
@@ -46,7 +54,10 @@
 
     <!-- Results Table -->
     <div class="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-      <div v-if="pending" class="p-8 text-center text-slate-400 text-sm">
+      <div v-if="error" role="alert" class="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">
+        Failed to load data. <button class="underline" @click="refresh()">Retry</button>
+      </div>
+      <div v-else-if="pending" class="p-8 text-center text-slate-400 text-sm">
         Loading vulnerability database...
       </div>
 
@@ -74,7 +85,7 @@
                 </NuxtLink>
               </td>
               <td class="p-4 whitespace-nowrap">
-                <SeverityBadge :severity="item.cvssScore >= 9 ? 'critical' : item.cvssScore >= 7 ? 'high' : 'medium'" :score="item.cvssScore" />
+                <SeverityBadge :severity="severityFor(item.cvssScore)" :score="item.cvssScore" />
               </td>
               <td class="p-4 max-w-md truncate text-slate-300">
                 {{ item.description }}
@@ -133,46 +144,55 @@
 </template>
 
 <script setup>
+import { severityFor } from '#shared/severity';
 import { ref } from 'vue';
 import { Search as SearchIcon } from 'lucide-vue-next';
 
 const search = ref('');
 const isKnownExploited = ref(false);
-const minCvss = ref('0');
+const scoreFilter = ref('');
+const minimum = computed(() => Number(scoreFilter.value) || 0);
 const page = ref(1);
 
-const { data, pending, refresh } = await useFetch('/api/vulnerabilities', {
+const { data, pending, refresh, error } = await useFetch('/api/vulnerabilities', {
   query: {
     search,
     isKnownExploited,
-    cvssMin: minCvss,
+    severity: computed(() => minimum.value ? undefined : scoreFilter.value),
+    cvssMin: minimum,
     page,
     limit: 15,
   },
-  watch: [page],
+  watch: false,
 });
 
 let debounceTimer = null;
 const onSearchInput = () => {
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
-    page.value = 1;
-    refresh();
+    fetchData();
   }, 300);
 };
 
+onUnmounted(() => clearTimeout(debounceTimer));
+
 const fetchData = () => {
+  clearTimeout(debounceTimer);
   page.value = 1;
   refresh();
 };
 
 const prevPage = () => {
-  if (page.value > 1) page.value--;
+  if (page.value > 1) {
+    page.value--;
+    refresh();
+  }
 };
 
 const nextPage = () => {
   if (data.value?.pagination?.pages && page.value < data.value.pagination.pages) {
     page.value++;
+    refresh();
   }
 };
 
