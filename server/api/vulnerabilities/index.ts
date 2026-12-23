@@ -1,11 +1,24 @@
+import { severityBands } from '../../../shared/severity';
 import { prisma } from '../../lib/prisma';
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event);
 
   const search = typeof query.search === 'string' ? query.search.trim() : '';
-  const severityParam = typeof query.severity === 'string' ? query.severity.trim() : '';
-  const cvssMin = parseFloat(typeof query.cvssMin === 'string' ? query.cvssMin : '0');
+  const severity = query.severity ?? '';
+  const rawMin = query.cvssMin ?? '0';
+  if (typeof severity !== 'string' || typeof rawMin !== 'string' || !rawMin.trim() ||
+      !Number.isFinite(Number(rawMin)) || Number(rawMin) < 0 || Number(rawMin) > 10) {
+    throw createError({ statusCode: 400, message: 'Invalid severity or minimum CVSS.' });
+  }
+  const cvssMin = Number(rawMin);
+  const bands = severity ? severity.split(',').map(value => {
+    const key = value.trim().toLowerCase();
+    if (!Object.hasOwn(severityBands, key)) {
+      throw createError({ statusCode: 400, message: 'Invalid severity.' });
+    }
+    return { cvssScore: severityBands[key as keyof typeof severityBands] };
+  }) : [];
   const isKnownExploited = query.isKnownExploited === 'true';
 
   const page = Math.max(1, parseInt(typeof query.page === 'string' ? query.page : '1', 10));
@@ -22,6 +35,8 @@ export default defineEventHandler(async (event) => {
       { summaryEn: { contains: search } },
     ];
   }
+
+  if (bands.length) whereCondition.AND = [{ OR: bands }];
 
   if (cvssMin > 0) {
     whereCondition.cvssScore = { gte: cvssMin };
