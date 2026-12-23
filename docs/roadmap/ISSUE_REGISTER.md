@@ -99,10 +99,10 @@ and repository configuration.
 - [ ] NOT-03 · 07 P1 · Honor channel preferences and recipient verification.
 - [ ] NOT-04 · 07 P1 · Queue notifications transactionally outside scoring execution.
 - [ ] ENG-01 · 02/13 P0 · Require CI and verify staged release and rollback.
-- [ ] ENG-02 · 02 P1 · Establish lint, format and type checks.
+- [x] ENG-02 · 02 P1 · Establish lint, format and type checks.
 - [ ] ENG-03 · 02/12 P1 · Expand beyond unit fixtures into database, API and browser journeys.
 - [ ] ENG-04 · 04 P0 · Prove migrations on empty and populated fixtures.
 - [ ] ENG-05 · 15 P2 · Replace starter README and verify contributor setup.
 - [ ] ENG-06 · 15 P2 · Refresh context test counts and shared Prisma guidance.
-- [ ] ENG-07 · 02 P2 · Verify icon import compatibility before consolidating packages.
+- [x] ENG-07 · 02 P2 · Verify icon import compatibility before consolidating packages.
 - [ ] ENG-08 · 14 P0 · Verify outage detection, backup and isolated restore.
