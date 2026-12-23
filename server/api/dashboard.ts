@@ -1,3 +1,4 @@
+import type { ProductItem } from '../../shared/watchlist';
 import { prisma } from '../lib/prisma';
 
 async function getOrCreateDevUser() {
@@ -20,7 +21,7 @@ async function getOrCreateDevUser() {
   return user;
 }
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async () => {
   try {
     const user = await getOrCreateDevUser();
 
@@ -33,11 +34,11 @@ export default defineEventHandler(async (event) => {
       },
     });
 
-    const criticalCount = unackAlerts.filter((a: any) => a.severity === 'critical').length;
-    const highCount = unackAlerts.filter((a: any) => a.severity === 'high').length;
-    const mediumCount = unackAlerts.filter((a: any) => a.severity === 'medium').length;
-    const lowCount = unackAlerts.filter((a: any) => a.severity === 'low').length;
-    const activeExploitCount = unackAlerts.filter((a: any) => a.vulnerability.isKnownExploited).length;
+    const criticalCount = unackAlerts.filter((a) => a.severity === 'critical').length;
+    const highCount = unackAlerts.filter((a) => a.severity === 'high').length;
+    const mediumCount = unackAlerts.filter((a) => a.severity === 'medium').length;
+    const lowCount = unackAlerts.filter((a) => a.severity === 'low').length;
+    const activeExploitCount = unackAlerts.filter((a) => a.vulnerability.isKnownExploited).length;
 
     // Fetch latest risk snapshot for 7d trend
     const latestSnapshot = await prisma.riskSnapshot.findFirst({
@@ -51,9 +52,9 @@ export default defineEventHandler(async (event) => {
 
     // Recent top alerts
     const recentAlerts = unackAlerts
-      .sort((a: any, b: any) => b.riskScore - a.riskScore)
+      .sort((a, b) => b.riskScore - a.riskScore)
       .slice(0, 5)
-      .map((a: any) => ({
+      .map((a) => ({
         id: a.id,
         cveId: a.vulnerability.cveId,
         riskScore: a.riskScore,
@@ -73,7 +74,7 @@ export default defineEventHandler(async (event) => {
       take: 5,
     });
 
-    const formattedTopVulns = topVulnerabilities.map((v: any) => ({
+    const formattedTopVulns = topVulnerabilities.map((v) => ({
       id: v.id,
       cveId: v.cveId,
       description: v.description,
@@ -81,7 +82,7 @@ export default defineEventHandler(async (event) => {
       isKnownExploited: v.isKnownExploited,
       exploitMaturity: v.exploitMaturity,
       publishedDate: v.publishedDate,
-      affectedProducts: JSON.parse(v.affectedProducts || '[]'),
+      affectedProducts: JSON.parse(v.affectedProducts || '[]') as ProductItem[],
     }));
 
     return {
@@ -97,7 +98,7 @@ export default defineEventHandler(async (event) => {
       recentAlerts,
       topVulnerabilities: formattedTopVulns,
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error('[API] GET /api/dashboard error:', error);
     throw createError({ statusCode: 500, message: 'Failed to load dashboard metrics' });
   }
