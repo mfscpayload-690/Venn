@@ -35,6 +35,7 @@
             class="w-full px-4 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
           ></textarea>
         </div>
+      </div>
       <!-- Quick Preset Suggestions -->
       <div class="space-y-2 border-t border-slate-800 pt-6">
         <label class="block text-xs font-semibold text-slate-400 font-mono uppercase tracking-wider">
