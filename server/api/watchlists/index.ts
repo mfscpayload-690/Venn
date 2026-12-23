@@ -1,3 +1,4 @@
+import { watchlistInput } from '../../lib/watchlist-input';
 import { prisma } from '../../lib/prisma';
 import { runRiskRecalculation } from '../../workers/risk-scorer';
 
@@ -70,26 +71,11 @@ export default defineEventHandler(async (event) => {
   }
 
   if (method === 'POST') {
-    const body = await readBody(event);
-
-    if (!body || !body.name || !Array.isArray(body.products)) {
-      throw createError({
-        statusCode: 400,
-        message: 'Watchlist name and products array are required',
-      });
-    }
+    const input = watchlistInput(await readBody(event));
 
     try {
       const watchlist = await prisma.watchlist.create({
-        data: {
-          userId: user.id,
-          name: body.name.trim(),
-          description: body.description ? body.description.trim() : null,
-          minCvssScore: typeof body.minCvssScore === 'number' ? body.minCvssScore : 7.0,
-          alertOnKevOnly: Boolean(body.alertOnKevOnly),
-          requirePoC: Boolean(body.requirePoC),
-          products: JSON.stringify(body.products),
-        },
+        data: { ...input, userId: user.id, name: input.name!, products: input.products! },
       });
 
       // Async trigger risk recalculation to update alerts for this new watchlist
@@ -106,6 +92,9 @@ export default defineEventHandler(async (event) => {
         createdAt: watchlist.createdAt,
       };
     } catch (error: any) {
+      if (error.code === 'P2002') {
+        throw createError({ statusCode: 409, message: 'A watchlist with this name already exists.' });
+      }
       console.error('[API] POST /api/watchlists error:', error);
       throw createError({ statusCode: 500, message: 'Failed to create watchlist' });
     }
