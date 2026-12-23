@@ -5,13 +5,16 @@
   >
     <span class="w-1.5 h-1.5 rounded-full" :class="dotClass"></span>
     <span>{{ severity || 'UNKNOWN' }}</span>
-    <span v-if="score !== undefined && score !== null" class="font-bold border-l pl-1.5 border-current/20 opacity-90">
+    <span
+      v-if="score !== undefined && score !== null"
+      class="font-bold border-l pl-1.5 border-current/20 opacity-90"
+    >
       {{ Number(score).toFixed(1) }}
     </span>
   </span>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue';
 
 const props = defineProps({
