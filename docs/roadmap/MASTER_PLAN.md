@@ -29,12 +29,13 @@ This scope governs V1.
 ## Cloudflare deployment plan
 
 Host the Nuxt and Nitro app on Cloudflare Workers with static assets. Keep
-spending at **$0 per month**. These are planned services. Local development
-currently uses Prisma and SQLite.
+spending at **$0 per month**. Local development supports Prisma with SQLite and an isolated Wrangler D1 copy.
+No hosted environment is provisioned.
 
 ### Phase 04 — Prove database feasibility before migration
 
-Start with D1. Test Prisma compatibility in the Workers runtime, including
+[Local evaluation](phases/PHASE_04.md) selected D1 for continued development.
+For each runtime change, test Prisma compatibility in the Workers runtime, including
 bindings, transactions, migrations and the queries used by scoring. Check
 Better Auth schema requirements before finalizing user IDs and relations.
 Measure database and index size, daily rows read and written, and CPU per
@@ -60,7 +61,9 @@ deployment is planned.
 
 Use Cron Triggers to enqueue bounded work in Cloudflare Queues. Start with
 two-hour NVD and six-hour KEV intervals, subject to measured capacity.
-Checkpoint imports and rescore indexed candidates affected by data or
+Stage the initial import across quota windows, reserve capacity for daily changes
+and keep coverage visibly incomplete until reconciliation. Checkpoint imports
+and rescore indexed candidates affected by data or
 watchlist changes. Test duplicate events, interrupted batches and retries
 without duplicate alerts. Verify opt-in Slack and email delivery. Assume no
 sender domain and validate a free single-sender provider before launch.
