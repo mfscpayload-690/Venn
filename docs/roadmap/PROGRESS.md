@@ -11,7 +11,7 @@ Keep issues open until their acceptance checks pass.
 | 00 | Verified | [Fresh checkout, fixtures and route smoke checks](phases/PHASE_00.md) |
 | 01 | Verified | [Critical fixes and remaining scope](phases/PHASE_01.md) |
 | 02 | Verified locally | [Engineering checks and CI foundation](phases/PHASE_02.md) |
-| 03 | Pending | Reviewed applicability and score fixtures including XZ exclusion. Functional MVP |
+| 03 | Verified locally | [Risk matching, score replay and SQLite upgrade](phases/PHASE_03.md) |
 | 04 | Pending | PostgreSQL migration reconciliation and restore |
 | 05 | Pending | Two-user isolation and session revocation |
 | 06 | Pending | Resumable source synchronization and measured 90-day plus KEV capacity |
