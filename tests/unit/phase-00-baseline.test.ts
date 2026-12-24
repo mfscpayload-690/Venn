@@ -61,7 +61,7 @@ describe('Phase 0 offline fixtures', () => {
         { vendor: 'tukaani', product: 'xz', version: '5.6.0' },
         { vendor: 'tukaani', product: 'xz', version: '5.6.1' },
       ],
-      references: [{ url: 'https://example.org/fix', type: 'vendor_fix' }],
+      references: [{ url: 'https://example.org/fix', type: 'patch' }],
     });
   });
 
@@ -76,7 +76,7 @@ describe('Phase 0 offline fixtures', () => {
     ]);
   });
 
-  it('characterizes RISK-01 until Phase 3 excludes unrelated products', () => {
+  it('excludes unrelated XZ even with KEV and active exploitation evidence', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-23T00:00:00Z'));
     const [record] = parseNVDFeedResponse(nvdPage);
@@ -92,8 +92,6 @@ describe('Phase 0 offline fixtures', () => {
       }
     );
 
-    // Observed false positive. Replace with an exclusion assertion when RISK-01 ships.
-    expect(result.factors.relevanceMultiplier).toBe(0.5);
-    expect(result.score).toBe(7.46);
+    expect(result).toMatchObject({ status: 'excluded', score: null });
   });
 });
