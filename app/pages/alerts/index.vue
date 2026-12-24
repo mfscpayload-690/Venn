@@ -75,13 +75,27 @@
           {{ alert.vulnerability.description }}
         </p>
 
+        <details v-if="alert.evidence" class="text-xs text-slate-300">
+          <summary class="cursor-pointer text-cyan-400">Why this score?</summary>
+          <p class="mt-2">
+            {{ alert.evidence.matchedProduct.vendor }}/{{ alert.evidence.matchedProduct.product }} ·
+            {{ versionLabel(alert.evidence.matchedProduct) }} · {{ alert.evidence.algorithm }} ·
+            {{ formatDate(alert.evidence.evaluatedAt) }}
+          </p>
+          <p>
+            Base {{ alert.evidence.factors.baseScore }} × KEV {{ alert.evidence.factors.kevBoost }} × exploit
+            {{ alert.evidence.factors.pocBoost }} × recency {{ alert.evidence.factors.recencyBoost }} × patch
+            {{ alert.evidence.factors.patchReduction }} = {{ alert.riskScore }} (rounded, capped at 10)
+          </p>
+        </details>
         <!-- Affected products in alert -->
         <div
           class="flex items-center justify-between flex-wrap gap-4 text-xs text-slate-400 pt-2 border-t border-slate-800/60"
         >
           <div class="flex items-center gap-2 font-mono">
             <span
-              >CVSS Base: <strong class="text-slate-200">{{ alert.vulnerability.cvssScore }}</strong></span
+              >CVSS Base:
+              <strong class="text-slate-200">{{ alert.vulnerability.cvssScore ?? 'Unscored' }}</strong></span
             >
             <span>•</span>
             <span
@@ -148,6 +162,7 @@
 </template>
 
 <script setup lang="ts">
+import { versionLabel } from '#shared/watchlist';
 import { ref } from 'vue';
 import { CheckCircle as CheckCircleIcon } from '@lucide/vue';
 
