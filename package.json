@@ -23,6 +23,7 @@
     "db:migrate": "node scripts/database.mjs migrate",
     "db:copy": "node scripts/database.mjs copy",
     "db:check": "node scripts/check-database.mjs",
+    "auth:check": "node scripts/check-auth.mjs",
     "db:capacity": "node --import tsx scripts/capacity.mjs",
     "d1:migrate": "wrangler d1 migrations apply DB --local",
     "d1:import": "node scripts/d1-import.mjs",
@@ -33,6 +34,7 @@
     "@lucide/vue": "^1.28.0",
     "@prisma/adapter-d1": "5.22.0",
     "@prisma/client": "^5.22.0",
+    "better-auth": "1.7.32",
     "nuxt": "^4.5.2",
     "vue": "^3.5.40",
     "vue-router": "^5.2.0"
