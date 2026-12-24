@@ -34,7 +34,7 @@
     "@lucide/vue": "^1.28.0",
     "@prisma/adapter-d1": "5.22.0",
     "@prisma/client": "^5.22.0",
-    "better-auth": "1.7.32",
+    "better-auth": "1.7.31",
     "nuxt": "^4.5.2",
     "vue": "^3.5.40",
     "vue-router": "^5.2.0"
