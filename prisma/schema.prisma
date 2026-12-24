@@ -5,6 +5,7 @@ datasource db {
 
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 model User {
@@ -63,6 +64,7 @@ model Vulnerability {
   
   @@index([cvssScore])
   @@index([publishedDate])
+  @@index([lastModifiedDate])
   @@index([isKnownExploited])
 }
 
@@ -75,6 +77,7 @@ model Watchlist {
   updatedAt   DateTime  @updatedAt
   
   // Products to monitor: JSON stringified [{ vendor, product, versions, type }]
+  archivedAt  DateTime?
   products    String
   
   // Alert rules
@@ -91,7 +94,7 @@ model Watchlist {
   alerts      Alert[]
   
   @@unique([userId, name])
-  @@index([userId])
+  @@index([userId, archivedAt, createdAt])
 }
 
 model Alert {
@@ -118,13 +121,13 @@ model Alert {
   slackSent         Boolean   @default(false)
   
   user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  vulnerability     Vulnerability @relation(fields: [vulnerabilityId], references: [id], onDelete: Cascade)
-  watchlist         Watchlist     @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  vulnerability     Vulnerability @relation(fields: [vulnerabilityId], references: [id], onDelete: Restrict)
+  watchlist         Watchlist     @relation(fields: [watchlistId], references: [id], onDelete: NoAction)
   
   @@unique([userId, vulnerabilityId, watchlistId])
-  @@index([userId])
+  @@index([userId, eligible, acknowledged, riskScore])
   @@index([vulnerabilityId])
-  @@index([watchlistId])
+  @@index([watchlistId, eligible, acknowledged])
   @@index([acknowledged])
   @@index([createdAt])
 }
