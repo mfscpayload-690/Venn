@@ -1,3 +1,4 @@
+import { dirname, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -12,8 +13,12 @@ export default defineNuxtConfig({
             plugins: [
               {
                 name: 'venn-d1',
-                resolveId(id: string) {
-                  if (id.endsWith('/lib/prisma'))
+                resolveId(id: string, importer?: string) {
+                  if (
+                    importer &&
+                    resolve(dirname(importer), id) ===
+                      fileURLToPath(new URL('./server/lib/prisma', import.meta.url))
+                  )
                     return fileURLToPath(new URL('./database/prisma-d1.mjs', import.meta.url));
                   if (id === 'cloudflare:workers') return { id, external: true };
                 },
