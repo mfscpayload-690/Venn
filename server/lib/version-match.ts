@@ -55,7 +55,7 @@ export function versionVerdict(item: ProductItem, pattern: string): Verdict {
   const series = value.endsWith('.*');
   const start = series ? value.slice(0, -2) : value;
   if (series && !/^\d+(\.\d+)*$/.test(start)) return 'uncertain';
-  const end = series ? start.replace(/\d+$/, (n) => String(BigInt(n) + 1n)) : start;
+  const end = series ? start.replace(/\d+$/, (n) => String(BigInt(n) + BigInt(1))) : start;
   const lo = lower === undefined ? 1 : compare(end, lower);
   const hi = upper === undefined ? -1 : compare(start, upper);
   if (lo === null || hi === null) return 'uncertain';
