@@ -150,6 +150,10 @@
               <span>Alert only on CISA KEV Exploited Vulns</span>
             </label>
           </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300">
+            <input v-model="requirePoC" type="checkbox" class="accent-cyan-500 rounded" />
+            Require proof-of-concept evidence
+          </label>
         </div>
       </div>
 
@@ -178,6 +182,7 @@ const name = ref('');
 const description = ref('');
 const minCvssScore = ref(7.0);
 const alertOnKevOnly = ref(false);
+const requirePoC = ref(false);
 const isSubmitting = ref(false);
 
 const products = ref<ComponentInput[]>([
@@ -229,6 +234,7 @@ const submitForm = async () => {
         description: description.value,
         minCvssScore: minCvssScore.value,
         alertOnKevOnly: alertOnKevOnly.value,
+        requirePoC: requirePoC.value,
         products: formattedProducts,
       },
     });
