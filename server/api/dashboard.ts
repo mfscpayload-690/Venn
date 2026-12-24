@@ -27,7 +27,7 @@ export default defineEventHandler(async () => {
 
     // Fetch unacknowledged alerts for summary counts
     const unackAlerts = await prisma.alert.findMany({
-      where: { userId: user.id, acknowledged: false },
+      where: { userId: user.id, acknowledged: false, eligible: true },
       include: {
         vulnerability: true,
         watchlist: { select: { name: true } },
