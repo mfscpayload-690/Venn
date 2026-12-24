@@ -20,6 +20,17 @@ yarn install
 bun install
 ```
 
+## Local database
+
+Check that DATABASE_URL in .env points to the intended local SQLite file
+(default `file:./dev.db` under prisma). For a fresh database run
+`pnpm exec prisma db push`, then `pnpm db:seed` and `pnpm workers:run`.
+
+If the dashboard reports a missing `Alert.eligible` column after updating,
+stop the app and workers and back up the existing SQLite database. Follow
+the [Phase 3 upgrade steps](docs/roadmap/phases/PHASE_03.md) before restarting.
+Do not reseed existing data. Recalculation can trigger configured notifications.
+
 ## Development Server
 
 Start the development server on `http://localhost:3000`:
