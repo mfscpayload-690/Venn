@@ -6,7 +6,8 @@ import { scheduledJob } from '../../server/lib/cron';
 const db = vi.hoisted(() => ({
   vulnerability: { count: vi.fn(), findMany: vi.fn() },
   user: { findMany: vi.fn() },
-  alert: { findUnique: vi.fn(), upsert: vi.fn() },
+  watchlist: { update: vi.fn() },
+  alert: { updateMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
   riskSnapshot: { findMany: vi.fn(), upsert: vi.fn() },
   feedMetadata: { findMany: vi.fn() },
 }));
