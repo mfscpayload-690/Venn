@@ -1,9 +1,11 @@
+import { requireOwner } from '../../lib/owner';
 import type { RiskEvidence } from '../../../shared/risk';
 import type { ProductItem } from '../../../shared/watchlist';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../lib/prisma';
 
 export default defineEventHandler(async (event) => {
+  const user = await requireOwner(event);
   const query = getQuery(event);
 
   const acknowledgedParam = query.acknowledged;
@@ -17,7 +19,7 @@ export default defineEventHandler(async (event) => {
   );
   const skip = (page - 1) * limit;
 
-  const whereCondition: Prisma.AlertWhereInput = {};
+  const whereCondition: Prisma.AlertWhereInput = { userId: user.id, watchlist: { userId: user.id } };
 
   if (acknowledgedParam !== undefined) {
     whereCondition.acknowledged = acknowledgedParam === 'true';
@@ -28,7 +30,7 @@ export default defineEventHandler(async (event) => {
 
   if (!whereCondition.acknowledged) {
     whereCondition.eligible = true;
-    whereCondition.watchlist = { archivedAt: null };
+    whereCondition.watchlist = { userId: user.id, archivedAt: null };
   }
 
   if (severityParam) {
