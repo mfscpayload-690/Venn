@@ -1,7 +1,24 @@
 # Venn
 
-Venn monitors software watchlists for applicable vulnerabilities. Development
-still uses a shared identity. Keep both servers on localhost until Phase 5.
+Venn monitors software watchlists for applicable vulnerabilities. GitHub sign-in
+is required for personal data. Keep local fixtures on localhost.
+
+## GitHub sign-in
+
+Register a [GitHub OAuth App](https://github.com/settings/applications/new).
+For Node use `http://localhost:3000` as the homepage and
+`http://localhost:3000/api/auth/callback/github` as the authorization callback.
+Copy `.env.example` to `.env` if absent. Set GITHUB_CLIENT_ID and
+GITHUB_CLIENT_SECRET and generate BETTER_AUTH_SECRET once with
+`openssl rand -hex 32`. BETTER_AUTH_URL must be the exact origin without
+a trailing slash. Restart the server after changing these values.
+
+Use separate OAuth apps and secrets for other environments. For local
+Wrangler use `.dev.vars`, the exact Wrangler origin (typically
+`http://localhost:8787`) and its corresponding callback. Deployed Workers
+require HTTPS and server-side secrets. Keep credentials out of Git.
+[Phase 5](docs/roadmap/phases/PHASE_05.md) covers account ownership,
+recovery and the live verification checklist.
 
 ## Local SQLite setup
 
@@ -15,7 +32,7 @@ pnpm exec prisma generate
 pnpm db:migrate
 ```
 
-Only for a **new, empty** database, run `pnpm db:seed` then `pnpm workers:run`.
+For optional sample CVEs on a **new, empty** database, run `pnpm db:seed` then `pnpm workers:run`. The seeded watchlist belongs to an unlinked fixture. Create a new watchlist after signing in.
 Scoring can trigger configured notifications. Run `pnpm dev` to open
 [localhost:3000](http://localhost:3000).
 
@@ -48,10 +65,11 @@ pnpm format:check
 pnpm typecheck
 pnpm test:coverage
 pnpm build
+pnpm auth:check
 pnpm d1:build
 pnpm db:check
 ```
 
-The final check uses temporary fixtures and a loopback Worker on port 34305.
+The OAuth check uses a local provider fixture on port 34311. The database check uses a loopback Worker on port 34305. Both run without live credentials.
 See [database operations and capacity](docs/roadmap/phases/PHASE_04.md)
 and [development progress](docs/roadmap/PROGRESS.md).
