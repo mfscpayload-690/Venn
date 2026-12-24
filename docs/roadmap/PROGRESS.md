@@ -13,7 +13,7 @@ Keep issues open until their acceptance checks pass.
 | 02 | Verified locally | [Engineering checks and CI foundation](phases/PHASE_02.md) |
 | 03 | Verified locally | [Risk matching, score replay and SQLite upgrade](phases/PHASE_03.md) |
 | 04 | Verified locally | [SQLite upgrade, D1 capacity, Worker tests and recovery](phases/PHASE_04.md) |
-| 05 | Pending | Better Auth with GitHub OAuth, two-user isolation and session revocation |
+| 05 | Verified locally | [GitHub OAuth fixture, owner checks and session revocation](phases/PHASE_05.md). Live GitHub consent pending |
 | 06 | Pending | Resumable Cron and Queue processing, indexed rescoring and measured 90-day plus KEV capacity |
 | 07 | Pending | Alert lifecycle and real Slack and email delivery. Private beta |
 | 08 | Pending | Consistent metrics, onboarding, settings and score explanations |
