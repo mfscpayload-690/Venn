@@ -11,17 +11,17 @@ checks, not evidence of production incidents.
 Inspect `server/lib/{risk-engine,cpe-utils,nvd-parser}.ts` and
 `server/workers/{risk-scorer,ingest-feed}.ts`.
 
-- [ ] RISK-01 · 03 P0 · Exclude unrelated products. Replace the 7.46 XZ characterization with a no-alert test.
-- [ ] RISK-02 · 03 P0 · Reject version mismatches even at threshold zero.
-- [ ] RISK-03 · 03 P0 · Make 14.* include 14.8 and exclude 140.1.
-- [ ] RISK-04 · 03 P1 · Preserve escaped CPE fields without shifting components.
-- [ ] RISK-05 · 03 P0 · Retain inclusive/exclusive bounds and compound applicability. Flag uncertainty.
-- [ ] RISK-06 · 03 P0 · Enforce KEV-only and PoC requirements individually and together.
-- [ ] RISK-07 · 01/03 P0 · Preserve zero and compare minimum CVSS with base CVSS before scoring.
-- [ ] RISK-08 · 03 P1 · An advisory alone must not reduce the score as a patch.
-- [ ] RISK-09 · 03 P1 · Keep missing dates and scores unknown, without recency boosts.
-- [ ] RISK-10 · 03 P1 · Count a single KEV observation only once.
-- [ ] RISK-11 · 03/08 P1 · Reconstruct displayed scores from persisted factors and algorithm version.
+- [x] RISK-01 · 03 P0 · Exclude unrelated products. Replace the 7.46 XZ characterization with a no-alert test.
+- [x] RISK-02 · 03 P0 · Reject version mismatches even at threshold zero.
+- [x] RISK-03 · 03 P0 · Make 14.* include 14.8 and exclude 140.1.
+- [x] RISK-04 · 03 P1 · Preserve escaped CPE fields without shifting components.
+- [x] RISK-05 · 03 P0 · Retain inclusive/exclusive bounds and compound applicability. Flag uncertainty.
+- [x] RISK-06 · 03 P0 · Enforce KEV-only and PoC requirements individually and together.
+- [x] RISK-07 · 01/03 P0 · Preserve zero and compare minimum CVSS with base CVSS before scoring.
+- [x] RISK-08 · 03 P1 · An advisory alone must not reduce the score as a patch.
+- [x] RISK-09 · 03 P1 · Keep missing dates and scores unknown, without recency boosts.
+- [x] RISK-10 · 03 P1 · Count a single KEV observation only once.
+- [x] RISK-11 · 03/08 P1 · Reconstruct displayed scores from persisted factors and algorithm version.
 
 ## Alert history and dashboard
 

@@ -63,6 +63,16 @@
             {{ wl.description || 'No description provided.' }}
           </p>
 
+          <details v-if="wl.reviewItems.length" class="text-xs text-amber-300">
+            <summary class="cursor-pointer">Needs review ({{ wl.reviewItems.length }})</summary>
+            <ul class="mt-2 space-y-1">
+              <li v-for="item in wl.reviewItems" :key="item.cveId">
+                <NuxtLink class="underline" :to="`/vulnerabilities/${item.cveId}`">{{ item.cveId }}</NuxtLink>
+                — {{ item.reason }}
+              </li>
+            </ul>
+          </details>
+
           <!-- Component Badges -->
           <div class="flex flex-wrap gap-1.5 pt-1">
             <span

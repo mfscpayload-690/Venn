@@ -22,10 +22,20 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
       let activeExploitCount = 0;
 
       for (const watchlist of user.watchlists) {
+        const review: { cveId: string; reason: string }[] = [];
+        const eligibleIds: number[] = [];
         for (const vuln of vulnerabilities) {
           const riskResult = calculateRiskScore(vuln, watchlist);
 
-          if (riskResult.score >= (watchlist.minCvssScore ?? 7.0)) {
+          if (riskResult.status === 'review') review.push({ cveId: vuln.cveId, reason: riskResult.reason });
+          if (riskResult.status === 'eligible') {
+            eligibleIds.push(vuln.id);
+            const scoring = {
+              eligible: true,
+              riskEvidence: JSON.stringify(riskResult.evidence),
+              riskScore: riskResult.score,
+              severity: riskResult.severity,
+            };
             // Count severity levels for active unacknowledged posture
             if (riskResult.severity === 'critical') criticalCount++;
             else if (riskResult.severity === 'high') highCount++;
@@ -52,16 +62,12 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
                   watchlistId: watchlist.id,
                 },
               },
-              update: {
-                riskScore: riskResult.score,
-                severity: riskResult.severity,
-              },
+              update: scoring,
               create: {
                 userId: user.id,
                 vulnerabilityId: vuln.id,
                 watchlistId: watchlist.id,
-                riskScore: riskResult.score,
-                severity: riskResult.severity,
+                ...scoring,
               },
             });
 
@@ -78,6 +84,23 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
 
             alertsProcessed++;
           }
+        }
+        // Preserve historical alerts and acknowledgements when a match ceases to qualify.
+        await prisma.alert.updateMany({
+          where: {
+            userId: user.id,
+            watchlistId: watchlist.id,
+            eligible: true,
+            vulnerabilityId: { notIn: eligibleIds },
+          },
+          data: { eligible: false },
+        });
+        const reviewItems = JSON.stringify(review);
+        if (reviewItems !== watchlist.reviewItems) {
+          await prisma.watchlist.update({
+            where: { id: watchlist.id },
+            data: { reviewItems, updatedAt: watchlist.updatedAt },
+          });
         }
       }
 

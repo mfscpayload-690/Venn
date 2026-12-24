@@ -11,18 +11,18 @@ Keep issues open until their acceptance checks pass.
 | 00 | Verified | [Fresh checkout, fixtures and route smoke checks](phases/PHASE_00.md) |
 | 01 | Verified | [Critical fixes and remaining scope](phases/PHASE_01.md) |
 | 02 | Verified locally | [Engineering checks and CI foundation](phases/PHASE_02.md) |
-| 03 | Pending | Reviewed applicability and score fixtures including XZ exclusion. Functional MVP |
-| 04 | Pending | PostgreSQL migration reconciliation and restore |
-| 05 | Pending | Two-user isolation and session revocation |
-| 06 | Pending | Resumable source synchronization and measured 90-day plus KEV capacity |
+| 03 | Verified locally | [Risk matching, score replay and SQLite upgrade](phases/PHASE_03.md) |
+| 04 | Pending | D1 and Prisma feasibility on Workers, quota measurements, migration and restore |
+| 05 | Pending | Better Auth with GitHub OAuth, two-user isolation and session revocation |
+| 06 | Pending | Resumable Cron and Queue processing, indexed rescoring and measured 90-day plus KEV capacity |
 | 07 | Pending | Alert lifecycle and real Slack and email delivery. Private beta |
 | 08 | Pending | Consistent metrics, onboarding, settings and score explanations |
 | 09 | Pending | Accessible cross-browser mobile and desktop journeys |
 | 10 | Pending | Access controls, privacy, export and deletion |
 | 11 | Pending | Representative latency, storage and compute measurements |
 | 12 | Pending | Critical regression, integration, recovery and browser suites |
-| 13 | Pending | Staging promotion, isolated previews and rollback |
-| 14 | Pending | Freshness alarms and isolated backup restoration. Public beta |
+| 13 | Pending | GitHub Actions and Wrangler deployment to Workers, isolated previews and rollback |
+| 14 | Pending | Workers Observability, freshness alarms and isolated backup restoration. Public beta |
 | 15 | Pending | Contributor setup, operating procedures and release checklist |
 | 16 | Pending | Verified production release, smoke checks and first-week review |
 

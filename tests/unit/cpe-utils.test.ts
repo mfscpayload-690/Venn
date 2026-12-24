@@ -48,3 +48,34 @@ describe('CPE Utilities', () => {
     expect(match.isVersionMatch).toBe(true);
   });
 });
+
+describe('release boundary regressions', () => {
+  it.each([
+    ['14.0', '14*', true],
+    ['140.0', '14*', false],
+    ['14.1', '14.1', true],
+    ['14.2', '14.1', false],
+    ['', '*', false],
+    ['-', '*', false],
+    ['14', '', false],
+  ] as const)('matches %s against %s', (version, pattern, matches) => {
+    expect(matchVersion(version, pattern)).toBe(matches);
+  });
+  it('distinguishes 14.8 from 14.8.1 and compares trailing zero components', () => {
+    const affected = {
+      vendor: 'postgresql',
+      product: 'postgresql',
+      version: '*',
+      versionEndExcluding: '14.8.0',
+    };
+    expect(
+      productMatches([affected], [{ vendor: 'pg', product: 'pg', version: '14.8' }]).isVersionMatch
+    ).toBe(false);
+    expect(
+      productMatches(
+        [{ ...affected, versionEndExcluding: '14.8.1' }],
+        [{ vendor: 'pg', product: 'pg', version: '14.8' }]
+      ).isVersionMatch
+    ).toBe(true);
+  });
+});

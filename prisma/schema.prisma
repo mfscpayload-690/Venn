@@ -32,10 +32,12 @@ model Vulnerability {
   id                  Int       @id @default(autoincrement())
   cveId               String    @unique
   description         String
-  cvssScore           Float     // 0-10, from NVD
+  cvssScore           Float?    // 0-10, from NVD
   cvssVector          String?   // CVSS:3.1/AV:N/AC:L/...
-  publishedDate       DateTime
-  lastModifiedDate    DateTime  @updatedAt
+  publishedDate       DateTime?
+  lastModifiedDate    DateTime?
+  configurations      String?   // Original NVD applicability tree
+  vulnStatus          String?
   
   // Affected products: JSON stringified [{vendor, product, version, type}]
   affectedProducts    String
@@ -76,6 +78,7 @@ model Watchlist {
   products    String
   
   // Alert rules
+  reviewItems       String    @default("[]")
   minCvssScore      Float     @default(7.0)
   alertOnKevOnly    Boolean   @default(false)
   requirePoC        Boolean   @default(false)
@@ -99,6 +102,8 @@ model Alert {
   createdAt         DateTime  @default(now())
   
   // Computed at creation time
+  eligible          Boolean   @default(false)
+  riskEvidence      String?   // Versioned explanation recorded at scoring time
   riskScore         Float
   severity          String    // critical, high, medium, low
   

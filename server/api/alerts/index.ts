@@ -1,3 +1,4 @@
+import type { RiskEvidence } from '../../../shared/risk';
 import type { ProductItem } from '../../../shared/watchlist';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../lib/prisma';
@@ -24,6 +25,8 @@ export default defineEventHandler(async (event) => {
     // Default to unacknowledged alerts
     whereCondition.acknowledged = false;
   }
+
+  if (!whereCondition.acknowledged) whereCondition.eligible = true;
 
   if (severityParam) {
     const severities = severityParam.split(',').map((s) => s.trim().toLowerCase());
@@ -52,6 +55,7 @@ export default defineEventHandler(async (event) => {
     const alerts = rawAlerts.map((a) => ({
       id: a.id,
       riskScore: a.riskScore,
+      evidence: a.riskEvidence ? (JSON.parse(a.riskEvidence) as RiskEvidence) : null,
       severity: a.severity,
       acknowledged: a.acknowledged,
       acknowledgedAt: a.acknowledgedAt,

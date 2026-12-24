@@ -38,6 +38,8 @@ assert.equal(
 );
 assert.ok(alerts.data.some((alert) => alert.vulnerability.cveId === 'CVE-2024-6387'));
 assert.equal((await api('alerts?acknowledged=true')).pagination.total, 0);
+assert.ok(!alerts.data.some((alert) => alert.vulnerability.cveId === cve), 'Unrelated XZ alert');
+assert.ok(alerts.data.every((alert) => alert.evidence?.algorithm === 'venn-3.0'));
 console.log('Seeded dashboard', summary);
 
 const pages = [

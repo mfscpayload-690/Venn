@@ -95,7 +95,7 @@
                 </NuxtLink>
               </td>
               <td class="p-4 whitespace-nowrap">
-                <SeverityBadge :severity="severityFor(item.cvssScore)" :score="item.cvssScore" />
+                <SeverityBadge :severity="severityFor(item.cvssScore)" :score="item.cvssScore ?? undefined" />
               </td>
               <td class="p-4 max-w-md truncate text-slate-300">
                 {{ item.description }}
@@ -210,7 +210,7 @@ const nextPage = () => {
   }
 };
 
-const formatDate = (dateStr: string) => {
+const formatDate = (dateStr: string | null) => {
   if (!dateStr) return 'N/A';
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short',

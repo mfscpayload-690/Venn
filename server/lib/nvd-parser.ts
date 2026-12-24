@@ -1,13 +1,14 @@
-import type { ProductItem } from './cpe-utils';
-import { parseCPE23, deduplicateProducts } from './cpe-utils';
+import { flattenProducts, type Configuration, type ProductItem } from './cpe-utils';
 
 export interface ParsedCVEItem {
   cveId: string;
   description: string;
-  cvssScore: number;
+  cvssScore: number | null;
   cvssVector: string | null;
-  publishedDate: Date;
-  lastModifiedDate: Date;
+  publishedDate: Date | null;
+  lastModifiedDate: Date | null;
+  configurations: Configuration[];
+  vulnStatus: string | null;
   affectedProducts: ProductItem[];
   references: Array<{ url: string; type: string }>;
 }
@@ -20,15 +21,20 @@ interface NvdRecord {
     descriptions?: { lang: string; value: string }[];
     metrics?: Partial<
       Record<
-        'cvssMetricV31' | 'cvssMetricV30' | 'cvssMetricV2',
+        'cvssMetricV40' | 'cvssMetricV31' | 'cvssMetricV30' | 'cvssMetricV2',
         { cvssData?: { baseScore: number; vectorString?: string } }[]
       >
     >;
-    configurations?: {
-      nodes?: { negate?: boolean; cpeMatch?: { vulnerable?: boolean; criteria: string }[] }[];
-    }[];
+    configurations?: Configuration[];
+    vulnStatus?: string;
     references?: { url: string; tags?: string[] }[];
   };
+}
+
+function parseDate(value?: string) {
+  if (!value) return null;
+  const date = new Date(value.includes('T') && !/(Z|[+-]\d\d:\d\d)$/i.test(value) ? value + 'Z' : value);
+  return Number.isFinite(date.getTime()) ? date : null;
 }
 
 export function parseNVDItem(item: NvdRecord): ParsedCVEItem | null {
@@ -43,55 +49,30 @@ export function parseNVDItem(item: NvdRecord): ParsedCVEItem | null {
     cve.descriptions?.[0]?.value ||
     'No description available';
 
-  // CVSS metric extraction (prefer v31, fallback to v30, v2)
-  const metrics = cve.metrics || {};
-  const cvssV31 = metrics.cvssMetricV31?.[0]?.cvssData;
-  const cvssV30 = metrics.cvssMetricV30?.[0]?.cvssData;
-  const cvssV2 = metrics.cvssMetricV2?.[0]?.cvssData;
-
-  const cvssScore = cvssV31?.baseScore ?? cvssV30?.baseScore ?? cvssV2?.baseScore ?? 0.0;
-  const cvssVector = cvssV31?.vectorString ?? cvssV30?.vectorString ?? cvssV2?.vectorString ?? null;
-
-  const publishedDate = new Date(cve.published || Date.now());
-  const lastModifiedDate = new Date(cve.lastModified || Date.now());
-
-  // Extract affected products from CPE configurations
-  const rawProducts: ProductItem[] = [];
-  const configs = cve.configurations || [];
-
-  for (const config of configs) {
-    const nodes = config.nodes || [];
-    for (const node of nodes) {
-      if (node.negate) continue;
-      const cpeMatches = node.cpeMatch || [];
-      for (const match of cpeMatches) {
-        if (match.vulnerable === false) continue;
-        const parsed = parseCPE23(match.criteria);
-        if (parsed) {
-          rawProducts.push({
-            vendor: parsed.vendor,
-            product: parsed.product,
-            version: parsed.version,
-            type: parsed.part,
-          });
-        }
-      }
-    }
-  }
+  const metrics = cve.metrics;
+  const selected = [
+    metrics?.cvssMetricV31,
+    metrics?.cvssMetricV30,
+    metrics?.cvssMetricV40,
+    metrics?.cvssMetricV2,
+  ]
+    .flatMap((group) => group ?? [])
+    .map((m) => m.cvssData)
+    .find((m) => m && Number.isFinite(m.baseScore) && m.baseScore >= 0 && m.baseScore <= 10);
+  const cvssScore = selected?.baseScore ?? null;
+  const cvssVector = selected?.vectorString ?? null;
+  const configurations = cve.configurations ?? [];
+  const publishedDate = parseDate(cve.published);
+  const lastModifiedDate = parseDate(cve.lastModified);
 
   // Extract references
-  const references: Array<{ url: string; type: string }> = (cve.references || []).map((ref) => {
+  const references = (cve.references || []).flatMap((ref) => {
     const tags = ref.tags || [];
-    let type = 'reference';
-    if (tags.includes('Patch') || tags.includes('Vendor Advisory')) {
-      type = 'vendor_fix';
-    } else if (tags.includes('Exploit')) {
-      type = 'exploit';
-    }
-    return {
-      url: ref.url,
-      type,
-    };
+    const types: string[] = [];
+    if (tags.includes('Patch')) types.push('patch');
+    if (tags.includes('Exploit')) types.push('exploit');
+    if (!types.length) types.push('reference');
+    return types.map((type) => ({ url: ref.url, type }));
   });
 
   return {
@@ -101,7 +82,9 @@ export function parseNVDItem(item: NvdRecord): ParsedCVEItem | null {
     cvssVector,
     publishedDate,
     lastModifiedDate,
-    affectedProducts: deduplicateProducts(rawProducts),
+    affectedProducts: flattenProducts(configurations),
+    configurations,
+    vulnStatus: cve.vulnStatus ?? null,
     references,
   };
 }
