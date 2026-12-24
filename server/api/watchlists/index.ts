@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
         where: { userId: user.id },
         include: {
           alerts: {
-            where: { acknowledged: false },
+            where: { acknowledged: false, eligible: true },
             select: { severity: true },
           },
         },
@@ -52,6 +52,7 @@ export default defineEventHandler(async (event) => {
           name: w.name,
           description: w.description,
           products,
+          reviewItems: JSON.parse(w.reviewItems),
           productCount: products.length,
           minCvssScore: w.minCvssScore,
           alertOnKevOnly: w.alertOnKevOnly,
