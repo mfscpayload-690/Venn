@@ -1,6 +1,27 @@
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2026-08-06',
+  nitro:
+    process.env.NITRO_PRESET === 'cloudflare_module'
+      ? {
+          experimental: { wasm: true },
+          cloudflare: { nodeCompat: true },
+          rollupConfig: {
+            plugins: [
+              {
+                name: 'venn-d1',
+                resolveId(id: string) {
+                  if (id.endsWith('/lib/prisma'))
+                    return fileURLToPath(new URL('./database/prisma-d1.mjs', import.meta.url));
+                  if (id === 'cloudflare:workers') return { id, external: true };
+                },
+              },
+            ],
+          },
+        }
+      : {},
   devtools: { enabled: false },
   modules: ['@nuxtjs/tailwindcss', '@nuxt/eslint'],
   app: {

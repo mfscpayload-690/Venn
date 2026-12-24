@@ -26,7 +26,10 @@ export default defineEventHandler(async (event) => {
     whereCondition.acknowledged = false;
   }
 
-  if (!whereCondition.acknowledged) whereCondition.eligible = true;
+  if (!whereCondition.acknowledged) {
+    whereCondition.eligible = true;
+    whereCondition.watchlist = { archivedAt: null };
+  }
 
   if (severityParam) {
     const severities = severityParam.split(',').map((s) => s.trim().toLowerCase());

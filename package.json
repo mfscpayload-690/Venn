@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "NUXT_TELEMETRY_DISABLED=1 nuxt build",
-    "dev": "NUXT_TELEMETRY_DISABLED=1 nuxt dev",
+    "dev": "node scripts/database.mjs check && NUXT_TELEMETRY_DISABLED=1 nuxt dev",
     "generate": "NUXT_TELEMETRY_DISABLED=1 nuxt generate",
     "preview": "NUXT_TELEMETRY_DISABLED=1 nuxt preview",
     "postinstall": "NUXT_TELEMETRY_DISABLED=1 nuxt prepare",
@@ -19,10 +19,19 @@
     "format": "prettier --write \"**/*.{vue,ts,mjs}\" \"*.{json,ts}\" \"scripts/*.json\" \".github/**/*.yml\"",
     "format:check": "prettier --check \"**/*.{vue,ts,mjs}\" \"*.{json,ts}\" \"scripts/*.json\" \".github/**/*.yml\"",
     "typecheck": "vue-tsc --build --noEmit && tsc --project scripts/tsconfig.json --noEmit",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:migrate": "node scripts/database.mjs migrate",
+    "db:copy": "node scripts/database.mjs copy",
+    "db:check": "node scripts/check-database.mjs",
+    "db:capacity": "node --import tsx scripts/capacity.mjs",
+    "d1:migrate": "wrangler d1 migrations apply DB --local",
+    "d1:import": "node scripts/d1-import.mjs",
+    "d1:build": "NUXT_TELEMETRY_DISABLED=1 NITRO_PRESET=cloudflare_module nuxt build",
+    "d1:dev": "pnpm d1:build && wrangler dev --local"
   },
   "dependencies": {
     "@lucide/vue": "^1.28.0",
+    "@prisma/adapter-d1": "5.22.0",
     "@prisma/client": "^5.22.0",
     "nuxt": "^4.5.2",
     "vue": "^3.5.40",
@@ -40,6 +49,7 @@
     "tsx": "^4.23.8",
     "typescript": "5.9.3",
     "vitest": "4.1.10",
-    "vue-tsc": "^3.4.4"
+    "vue-tsc": "^3.4.4",
+    "wrangler": "4.177.0"
   }
 }

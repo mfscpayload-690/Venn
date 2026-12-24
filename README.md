@@ -1,86 +1,57 @@
-# Nuxt Minimal Starter
+# Venn
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Venn monitors software watchlists for applicable vulnerabilities. Development
+still uses a shared identity. Keep both servers on localhost until Phase 5.
 
-## Setup
+## Local SQLite setup
 
-Make sure to install dependencies:
+Use Node from `.nvmrc` and pnpm from `package.json`. For a fresh checkout,
+copy `.env.example` to `.env` if absent. Confirm `DATABASE_URL="file:./dev.db"`
+points to the intended file under `prisma/`. Stop writers before migrating.
 
-```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
+```sh
+pnpm install --frozen-lockfile
+pnpm exec prisma generate
+pnpm db:migrate
 ```
 
-## Local database
+Only for a **new, empty** database, run `pnpm db:seed` then `pnpm workers:run`.
+Scoring can trigger configured notifications. Run `pnpm dev` to open
+[localhost:3000](http://localhost:3000).
 
-Check that DATABASE_URL in .env points to the intended local SQLite file
-(default `file:./dev.db` under prisma). For a fresh database run
-`pnpm exec prisma db push`, then `pnpm db:seed` and `pnpm workers:run`.
+Existing Phase 3 databases get a verified backup before migration. Earlier
+versions must first follow the [Phase 3 upgrade](docs/roadmap/phases/PHASE_03.md)
+using that version of the code. Use versioned migrations going forward.
+The startup check rejects stale schemas. Avoid Prisma reset and db push.
 
-If the dashboard reports a missing `Alert.eligible` column after updating,
-stop the app and workers and back up the existing SQLite database. Follow
-the [Phase 3 upgrade steps](docs/roadmap/phases/PHASE_03.md) before restarting.
-Do not reseed existing data. Recalculation can trigger configured notifications.
+## Local Cloudflare development
 
-## Development Server
+Run these commands after SQLite setup. The first import requires an empty
+local D1 database. Skip the import on subsequent starts.
 
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
+```sh
+pnpm d1:migrate
+pnpm d1:import
+pnpm d1:dev
 ```
 
-## Production
+The Worker uses the DB binding in `wrangler.jsonc`. Its ID is a local placeholder.
+Wrangler persists a separate copy under `.wrangler/`. SQLite and D1 diverge
+after import. The CLI scorer still runs against SQLite. Both build targets
+write to `.output`, so run `pnpm build` before using `pnpm preview` for Node.
 
-Build the application for production:
+## Verification
 
-```bash
-# npm
-npm run build
-
-# pnpm
+```sh
+pnpm lint
+pnpm format:check
+pnpm typecheck
+pnpm test:coverage
 pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
+pnpm d1:build
+pnpm db:check
 ```
 
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+The final check uses temporary fixtures and a loopback Worker on port 34305.
+See [database operations and capacity](docs/roadmap/phases/PHASE_04.md)
+and [development progress](docs/roadmap/PROGRESS.md).

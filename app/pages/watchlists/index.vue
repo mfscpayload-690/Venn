@@ -99,8 +99,8 @@
             <NuxtLink :to="`/watchlists/${wl.id}`" class="text-cyan-400 hover:text-cyan-300 font-semibold">
               Edit
             </NuxtLink>
-            <button class="text-red-400 hover:text-red-300 font-semibold" @click="deleteWatchlist(wl.id)">
-              Delete
+            <button class="text-red-400 hover:text-red-300 font-semibold" @click="archiveWatchlist(wl.id)">
+              Archive
             </button>
           </div>
         </div>
@@ -116,14 +116,16 @@ import { Plus as PlusIcon, Layers as LayersIcon } from '@lucide/vue';
 const actionError = ref('');
 const { data, pending, refresh, error } = await useFetch<{ data: WatchlistSummary[] }>('/api/watchlists');
 
-const deleteWatchlist = async (id: number) => {
-  if (confirm('Are you sure you want to delete this watchlist?')) {
+const archiveWatchlist = async (id: number) => {
+  if (
+    confirm('Archive this watchlist? Monitoring stops. Alert history and the watchlist name are retained.')
+  ) {
     actionError.value = '';
     try {
       await $fetch(`/api/watchlists/${id}`, { method: 'DELETE' });
       await refresh();
     } catch {
-      actionError.value = 'Could not delete the watchlist. Please try again.';
+      actionError.value = 'Could not archive the watchlist. Please try again.';
     }
   }
 };
