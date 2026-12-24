@@ -130,8 +130,8 @@
                   {{ vuln.cveId }}
                 </NuxtLink>
                 <SeverityBadge
-                  :severity="vuln.cvssScore >= 9 ? 'critical' : 'high'"
-                  :score="vuln.cvssScore"
+                  :severity="(vuln.cvssScore ?? 0) >= 9 ? 'critical' : 'high'"
+                  :score="vuln.cvssScore ?? undefined"
                 />
               </div>
 
@@ -178,7 +178,7 @@ const acknowledgeAlert = async (alertId: number) => {
   }
 };
 
-const formatDate = (dateStr: string) => {
+const formatDate = (dateStr: string | null) => {
   if (!dateStr) return 'N/A';
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short',
