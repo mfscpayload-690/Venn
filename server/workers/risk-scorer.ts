@@ -9,7 +9,7 @@ export async function runRiskRecalculation(): Promise<{ alertsProcessed: number;
 
   try {
     const users = await prisma.user.findMany({
-      include: { watchlists: true },
+      include: { watchlists: { where: { archivedAt: null } } },
     });
 
     const vulnerabilities = await prisma.vulnerability.findMany();
