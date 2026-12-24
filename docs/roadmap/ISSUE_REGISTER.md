@@ -31,7 +31,7 @@ Inspect `server/workers/risk-scorer.ts`, `server/api/dashboard.ts`,
 - [ ] ALT-01 · 07 P0 · Resolve stale matches after source or watchlist changes.
 - [ ] ALT-02 · 08 P0 · Exclude acknowledged records consistently from active snapshots and dashboard counts.
 - [ ] ALT-03 · 08 P1 · Compare defined seven-day endpoints and show missing history.
-- [ ] ALT-04 · 04/07 P0 · Archive watchlists without losing prior alerts through cascade deletion.
+- [x] ALT-04 · 04/07 P0 · Archive watchlists without losing prior alerts through cascade deletion.
 - [ ] ALT-05 · 07 P1 · Record acknowledgement, resolution and reopening events.
 - [ ] ALT-06 · 07 P1 · Concurrent recalculations must create one logical notification per transition.
 - [ ] ALT-07 · 07 P1 · Make the second page of alerts reachable.
@@ -101,7 +101,7 @@ and repository configuration.
 - [ ] ENG-01 · 02/13 P0 · Require CI and verify staged release and rollback.
 - [x] ENG-02 · 02 P1 · Establish lint, format and type checks.
 - [ ] ENG-03 · 02/12 P1 · Expand beyond unit fixtures into database, API and browser journeys.
-- [ ] ENG-04 · 04 P0 · Prove migrations on empty and populated fixtures.
+- [x] ENG-04 · 04 P0 · Prove migrations on empty and populated fixtures.
 - [ ] ENG-05 · 15 P2 · Replace starter README and verify contributor setup.
 - [ ] ENG-06 · 15 P2 · Refresh context test counts and shared Prisma guidance.
 - [x] ENG-07 · 02 P2 · Verify icon import compatibility before consolidating packages.
