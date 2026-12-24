@@ -102,7 +102,8 @@ real distributions before opening registration. No login was enabled.
   with real filenames. Select the restored copy through DATABASE_URL and use
   the matching code revision. A pre-upgrade backup requires the Phase 3 code.
   Preserve later writes separately before any cutover.
-- For local D1, stop writes and use `pnpm exec wrangler d1 export DB --local --output /private/backup.sql`.
+- For the Phase 4 schema only, stop writes and use `pnpm exec wrangler d1 export DB --local --output /private/backup.sql`.
+  For databases with identity tables, use the [Phase 5 recovery steps](PHASE_05.md) instead.
   Protect this private dump outside Git. Restore into a fresh isolated local
   state using `pnpm exec wrangler d1 execute DB --local --persist-to /private/restore --file /private/backup.sql`.
   Verify integrity, counts, ownership and alert actions before switching.
