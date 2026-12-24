@@ -87,16 +87,24 @@
             <span v-else>Feed status unavailable</span>
           </div>
 
-          <div class="flex items-center space-x-3 pl-3 border-l border-slate-800">
+          <div v-if="identity.user" class="flex items-center gap-3 pl-3 border-l border-slate-800">
             <img
-              src="https://avatars.githubusercontent.com/u/9919?v=4"
-              alt="User avatar"
+              v-if="identity.user.image"
+              :src="identity.user.image"
+              alt=""
+              referrerpolicy="no-referrer"
               class="w-8 h-8 rounded-full border border-cyan-500/30"
             />
-            <div class="hidden lg:block text-left">
-              <div class="text-xs font-semibold text-slate-200">Venn Dev User</div>
-              <div class="text-[10px] font-mono text-cyan-400">PRO Plan</div>
-            </div>
+            <NuxtLink
+              to="/settings"
+              class="max-w-32 truncate text-sm hover:text-cyan-300"
+              aria-label="Account settings"
+              >@{{ identity.user.login }}</NuxtLink
+            >
+            <button class="text-xs text-cyan-300 hover:underline" @click="logout">Sign out</button>
+            <span v-if="logoutFailed" role="alert" class="text-xs text-red-300"
+              >Sign-out failed. Try again.</span
+            >
           </div>
         </div>
       </div>
@@ -130,6 +138,25 @@
 <script setup lang="ts">
 import { ShieldAlert as ShieldAlertIcon } from '@lucide/vue';
 
+const identity = useIdentity();
+const logoutFailed = ref(false);
+async function logout() {
+  try {
+    await signOut();
+  } catch {
+    logoutFailed.value = true;
+  }
+}
+async function checkSession() {
+  try {
+    const me = await $fetch('/api/me');
+    if (me.user?.id !== identity.value.user?.id) window.location.reload();
+  } catch {
+    window.location.replace('/login');
+  }
+}
+onMounted(() => window.addEventListener('focus', checkSession));
+onUnmounted(() => window.removeEventListener('focus', checkSession));
 const { data: health, error: healthError, refresh } = await useFetch('/api/health');
 let timer: ReturnType<typeof setInterval>;
 onMounted(() => {
