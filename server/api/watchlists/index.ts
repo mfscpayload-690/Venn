@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
   if (method === 'GET') {
     try {
       const rawWatchlists = await prisma.watchlist.findMany({
-        where: { userId: user.id },
+        where: { userId: user.id, archivedAt: null },
         include: {
           alerts: {
             where: { acknowledged: false, eligible: true },
