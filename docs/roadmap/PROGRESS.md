@@ -12,7 +12,7 @@ Keep issues open until their acceptance checks pass.
 | 01 | Verified | [Critical fixes and remaining scope](phases/PHASE_01.md) |
 | 02 | Verified locally | [Engineering checks and CI foundation](phases/PHASE_02.md) |
 | 03 | Verified locally | [Risk matching, score replay and SQLite upgrade](phases/PHASE_03.md) |
-| 04 | Pending | D1 and Prisma feasibility on Workers, quota measurements, migration and restore |
+| 04 | Verified locally | [SQLite upgrade, D1 capacity, Worker tests and recovery](phases/PHASE_04.md) |
 | 05 | Pending | Better Auth with GitHub OAuth, two-user isolation and session revocation |
 | 06 | Pending | Resumable Cron and Queue processing, indexed rescoring and measured 90-day plus KEV capacity |
 | 07 | Pending | Alert lifecycle and real Slack and email delivery. Private beta |
