@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
   if (method === 'GET') {
     try {
       const watchlist = await prisma.watchlist.findUnique({
-        where: { id: watchlistId },
+        where: { id: watchlistId, archivedAt: null },
       });
 
       if (!watchlist) {
@@ -45,7 +45,7 @@ export default defineEventHandler(async (event) => {
 
     try {
       const updated = await prisma.watchlist.update({
-        where: { id: watchlistId },
+        where: { id: watchlistId, archivedAt: null },
         data: input,
       });
 
@@ -63,6 +63,8 @@ export default defineEventHandler(async (event) => {
       if (error instanceof Error && 'code' in error && error.code === 'P2002') {
         throw createError({ statusCode: 409, message: 'A watchlist with this name already exists.' });
       }
+      if (error instanceof Error && 'code' in error && error.code === 'P2025')
+        throw createError({ statusCode: 404, message: 'Watchlist not found' });
       console.error(`[API] PUT /api/watchlists/${watchlistId} error:`, error);
       throw createError({ statusCode: 500, message: 'Failed to update watchlist' });
     }
@@ -70,14 +72,17 @@ export default defineEventHandler(async (event) => {
 
   if (method === 'DELETE') {
     try {
-      await prisma.watchlist.delete({
-        where: { id: watchlistId },
+      await prisma.watchlist.update({
+        data: { archivedAt: new Date() },
+        where: { id: watchlistId, archivedAt: null },
       });
 
-      return { message: 'Watchlist deleted successfully' };
+      return { message: 'Watchlist archived successfully' };
     } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'P2025')
+        throw createError({ statusCode: 404, message: 'Watchlist not found' });
       console.error(`[API] DELETE /api/watchlists/${watchlistId} error:`, error);
-      throw createError({ statusCode: 500, message: 'Failed to delete watchlist' });
+      throw createError({ statusCode: 500, message: 'Failed to archive watchlist' });
     }
   }
 
