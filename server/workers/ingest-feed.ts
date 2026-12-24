@@ -7,6 +7,7 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
   console.log('[WORKER-INGEST] Starting feed ingestion pipeline...');
   let added = 0;
   let updated = 0;
+  const kevIds = new Set<string>();
 
   try {
     const nvdUrl = process.env.NVD_API_URL || 'https://services.nvd.nist.gov/rest/json/cves/2.0';
@@ -24,6 +25,7 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
       console.log(`[WORKER-INGEST] Parsed ${kevList.length} CISA KEV entries`);
 
       for (const kev of kevList) {
+        kevIds.add(kev.cveId);
         const existing = await prisma.vulnerability.findUnique({
           where: { cveId: kev.cveId },
         });
@@ -33,7 +35,6 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
             where: { cveId: kev.cveId },
             data: {
               isKnownExploited: true,
-              exploitMaturity: 'ACTIVE_EXPLOITATION',
             },
           });
         }
@@ -73,6 +74,10 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
 
         const vulnData = {
           description: item.description,
+          configurations: JSON.stringify(item.configurations),
+          vulnStatus: item.vulnStatus,
+          isKnownExploited: kevIds.has(item.cveId) ? true : undefined,
+          feedSourceId: 'nvd',
           cvssScore: item.cvssScore,
           cvssVector: item.cvssVector,
           publishedDate: item.publishedDate,
@@ -92,7 +97,6 @@ export async function runFeedIngestion(): Promise<{ added: number; updated: numb
             data: {
               ...vulnData,
               cveId: item.cveId,
-              feedSourceId: 'nvd',
             },
           });
           added++;
