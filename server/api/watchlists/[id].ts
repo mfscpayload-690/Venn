@@ -1,9 +1,11 @@
+import { requireOwner } from '../../lib/owner';
 import type { Watchlist } from '../../../shared/watchlist';
 import { watchlistInput } from '../../lib/watchlist-input';
 import { prisma } from '../../lib/prisma';
 import { runRiskRecalculation } from '../../workers/risk-scorer';
 
 export default defineEventHandler(async (event) => {
+  const user = await requireOwner(event);
   const method = getMethod(event);
   const idParam = getRouterParam(event, 'id');
   const watchlistId = Number(idParam);
@@ -15,7 +17,7 @@ export default defineEventHandler(async (event) => {
   if (method === 'GET') {
     try {
       const watchlist = await prisma.watchlist.findUnique({
-        where: { id: watchlistId, archivedAt: null },
+        where: { id: watchlistId, userId: user.id, archivedAt: null },
       });
 
       if (!watchlist) {
@@ -45,11 +47,13 @@ export default defineEventHandler(async (event) => {
 
     try {
       const updated = await prisma.watchlist.update({
-        where: { id: watchlistId, archivedAt: null },
+        where: { id: watchlistId, userId: user.id, archivedAt: null },
         data: input,
       });
 
-      runRiskRecalculation().catch((err) => console.error('[API] Async risk recalculation failed:', err));
+      runRiskRecalculation(user.id).catch((err) =>
+        console.error('[API] Async risk recalculation failed:', err)
+      );
 
       return {
         id: updated.id,
@@ -74,7 +78,7 @@ export default defineEventHandler(async (event) => {
     try {
       await prisma.watchlist.update({
         data: { archivedAt: new Date() },
-        where: { id: watchlistId, archivedAt: null },
+        where: { id: watchlistId, userId: user.id, archivedAt: null },
       });
 
       return { message: 'Watchlist archived successfully' };
