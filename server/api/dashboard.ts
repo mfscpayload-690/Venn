@@ -1,33 +1,18 @@
+import { requireOwner } from '../lib/owner';
 import type { ProductItem } from '../../shared/watchlist';
 import { prisma } from '../lib/prisma';
 
-async function getOrCreateDevUser() {
-  let user = await prisma.user.findFirst({
-    where: { email: 'dev@example.com' },
-  });
-
-  if (!user) {
-    user = await prisma.user.create({
-      data: {
-        email: 'dev@example.com',
-        name: 'Venn Dev User',
-        githubId: 'dev-user-001',
-        githubLogin: 'venndev',
-        tier: 'pro',
-      },
-    });
-  }
-
-  return user;
-}
-
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  const user = await requireOwner(event);
   try {
-    const user = await getOrCreateDevUser();
-
     // Fetch unacknowledged alerts for summary counts
     const unackAlerts = await prisma.alert.findMany({
-      where: { userId: user.id, acknowledged: false, eligible: true, watchlist: { archivedAt: null } },
+      where: {
+        userId: user.id,
+        acknowledged: false,
+        eligible: true,
+        watchlist: { userId: user.id, archivedAt: null },
+      },
       include: {
         vulnerability: true,
         watchlist: { select: { name: true } },

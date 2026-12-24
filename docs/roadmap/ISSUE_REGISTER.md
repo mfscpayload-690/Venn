@@ -59,12 +59,12 @@ and `server/api/health.ts`.
 Inspect `server/api/`, `server/middleware/security-headers.ts` and
 `server/lib/notifications.ts`. Verify access controls with two local fixture users.
 
-- [ ] SEC-01 · 05 P0 · Remove the shared development identity from production routes.
-- [ ] SEC-02 · 05 P0 · Scope watchlist reads, edits and deletes by owner.
-- [ ] SEC-03 · 05 P0 · Scope alert lists and totals by owner.
-- [ ] SEC-04 · 05 P0 · Restrict acknowledgement to the alert owner.
+- [x] SEC-01 · 05 P0 · Remove the shared development identity from production routes.
+- [x] SEC-02 · 05 P0 · Scope watchlist reads, edits and deletes by owner.
+- [x] SEC-03 · 05 P0 · Scope alert lists and totals by owner.
+- [x] SEC-04 · 05 P0 · Restrict acknowledgement to the alert owner.
 - [x] SEC-05 · 01 P0 · Require authenticated POST for both cron handlers and fail closed without configuration.
-- [ ] SEC-06 · 05 P0 · Verify session expiry, logout and revocation.
+- [x] SEC-06 · 05 P0 · Verify session expiry, logout and revocation.
 - [ ] SEC-07 · 01/10 P1 · Validate bodies, IDs, thresholds and pagination consistently.
 - [ ] SEC-08 · 10 P1 · Restrict production CSP and verify hydration.
 - [x] SEC-09 · 01 P1 · Keep internal exceptions out of health and cron responses.
@@ -79,7 +79,7 @@ Inspect `app/layouts/default.vue`, `app/pages/` and
 
 - [ ] UI-01 · 09 P1 · Make primary navigation reachable below the desktop breakpoint.
 - [x] UI-02 · 01 P0 · Replace fixed “Feeds Synced” text with verified source status.
-- [ ] UI-03 · 05 P1 · Replace the fixed avatar, dev name and PRO badge.
+- [x] UI-03 · 05 P1 · Replace the fixed avatar, dev name and PRO badge.
 - [x] UI-04 · 01 P0 · Preserve separate version entries through edit and save.
 - [x] UI-05 · 01 P1 · Surface failed actions and allow safe retry.
 - [x] UI-06 · 01 P1 · Apply the requested severity filter to rows and total.

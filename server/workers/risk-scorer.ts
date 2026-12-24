@@ -2,13 +2,16 @@ import { prisma } from '../lib/prisma';
 import { calculateRiskScore } from '../lib/risk-engine';
 import { dispatchAlertNotifications } from '../lib/notifications';
 
-export async function runRiskRecalculation(): Promise<{ alertsProcessed: number; snapshotsCreated: number }> {
+export async function runRiskRecalculation(
+  ownerId?: string
+): Promise<{ alertsProcessed: number; snapshotsCreated: number }> {
   console.log('[WORKER-RISK] Starting risk recalculation job...');
   let alertsProcessed = 0;
   let snapshotsCreated = 0;
 
   try {
     const users = await prisma.user.findMany({
+      where: ownerId ? { id: ownerId } : undefined,
       include: { watchlists: { where: { archivedAt: null } } },
     });
 

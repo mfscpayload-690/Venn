@@ -1,32 +1,12 @@
+import { requireOwner } from '../../lib/owner';
 import type { WatchlistSummary } from '../../../shared/watchlist';
 import { watchlistInput } from '../../lib/watchlist-input';
 import { prisma } from '../../lib/prisma';
 import { runRiskRecalculation } from '../../workers/risk-scorer';
 
-// Helper to get or create default user in dev/mock mode
-async function getOrCreateDevUser() {
-  let user = await prisma.user.findFirst({
-    where: { email: 'dev@example.com' },
-  });
-
-  if (!user) {
-    user = await prisma.user.create({
-      data: {
-        email: 'dev@example.com',
-        name: 'Venn Dev User',
-        githubId: 'dev-user-001',
-        githubLogin: 'venndev',
-        tier: 'pro',
-      },
-    });
-  }
-
-  return user;
-}
-
 export default defineEventHandler(async (event) => {
+  const user = await requireOwner(event);
   const method = getMethod(event);
-  const user = await getOrCreateDevUser();
 
   if (method === 'GET') {
     try {
@@ -34,7 +14,7 @@ export default defineEventHandler(async (event) => {
         where: { userId: user.id, archivedAt: null },
         include: {
           alerts: {
-            where: { acknowledged: false, eligible: true },
+            where: { userId: user.id, acknowledged: false, eligible: true },
             select: { severity: true },
           },
         },
@@ -81,7 +61,9 @@ export default defineEventHandler(async (event) => {
       });
 
       // Async trigger risk recalculation to update alerts for this new watchlist
-      runRiskRecalculation().catch((err) => console.error('[API] Async risk recalculation failed:', err));
+      runRiskRecalculation(user.id).catch((err) =>
+        console.error('[API] Async risk recalculation failed:', err)
+      );
 
       return {
         id: watchlist.id,

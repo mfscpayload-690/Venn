@@ -15,6 +15,8 @@ const proxy = await getPlatformProxy({
 });
 const db = proxy.env.DB;
 const tables = [
+  'auth_user',
+  'auth_account',
   'User',
   'Vulnerability',
   'Watchlist',

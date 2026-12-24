@@ -39,5 +39,6 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test:coverage
       - run: pnpm build
+      - run: pnpm auth:check
       - run: pnpm d1:build
       - run: pnpm db:check

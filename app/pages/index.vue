@@ -36,6 +36,16 @@
     </div>
     <template v-else>
       <!-- Summary Metrics -->
+      <section
+        v-if="data?.summary.watchlistsCount === 0"
+        class="rounded-2xl border border-cyan-400/30 bg-cyan-950/30 p-6"
+      >
+        <h2 class="font-semibold text-xl">Create your first watchlist</h2>
+        <p class="my-3 text-sm text-slate-300">
+          Add a product, vendor and installed version to start matching vulnerabilities.
+        </p>
+        <NuxtLink to="/watchlists/create" class="text-cyan-300 underline">Add a product</NuxtLink>
+      </section>
       <DashboardSummary :summary="data?.summary" />
 
       <!-- Main Dashboard Grid -->

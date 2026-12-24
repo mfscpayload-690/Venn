@@ -1,15 +1,17 @@
+import { requireOwner } from '../../../lib/owner';
 import { prisma } from '../../../lib/prisma';
 
 export default defineEventHandler(async (event) => {
+  const user = await requireOwner(event);
   const method = getMethod(event);
   const idParam = getRouterParam(event, 'id');
-  const alertId = parseInt(idParam || '0', 10);
+  const alertId = Number(idParam);
 
   if (method !== 'POST') {
     throw createError({ statusCode: 405, message: 'Method Not Allowed' });
   }
 
-  if (!alertId) {
+  if (!Number.isSafeInteger(alertId) || alertId < 1 || !/^\d+$/.test(idParam ?? '')) {
     throw createError({ statusCode: 400, message: 'Invalid alert ID' });
   }
 
@@ -18,7 +20,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const alert = await prisma.alert.update({
-      where: { id: alertId },
+      where: { id: alertId, userId: user.id, watchlist: { userId: user.id } },
       data: {
         acknowledged: true,
         acknowledgedAt: new Date(),
@@ -33,6 +35,8 @@ export default defineEventHandler(async (event) => {
       comment: alert.comment,
     };
   } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'P2025')
+      throw createError({ statusCode: 404, message: 'Alert not found' });
     console.error(`[API] POST /api/alerts/${alertId}/ack error:`, error);
     throw createError({ statusCode: 500, message: 'Failed to acknowledge alert' });
   }
