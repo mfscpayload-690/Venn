@@ -30,7 +30,8 @@
           </div>
 
           <div class="flex items-center gap-3">
-            <SeverityBadge :severity="severityFor(data.cvssScore)" :score="data.cvssScore" />
+            <span v-if="data.vulnStatus === 'Rejected'" class="text-amber-400">Rejected</span>
+            <SeverityBadge :severity="severityFor(data.cvssScore)" :score="data.cvssScore ?? undefined" />
             <span
               v-if="data.isKnownExploited"
               class="px-3 py-1 rounded-full text-xs font-bold font-mono bg-red-500/20 text-red-400 border border-red-500/30"
@@ -60,6 +61,9 @@
         <h3 class="text-sm font-bold text-white uppercase tracking-wider font-mono">
           Affected Technology Components
         </h3>
+        <p v-if="data.configurations" class="text-xs text-slate-400">
+          Product ranges are shown separately. Additional environment conditions may apply.
+        </p>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-950 text-slate-400 font-mono uppercase">
@@ -78,7 +82,7 @@
               >
                 <td class="p-3 text-cyan-400 font-semibold">{{ prod.vendor }}</td>
                 <td class="p-3 text-white">{{ prod.product }}</td>
-                <td class="p-3 text-amber-400">{{ prod.version || '*' }}</td>
+                <td class="p-3 text-amber-400">{{ versionLabel(prod) }}</td>
                 <td class="p-3 text-slate-400 uppercase">
                   {{
                     prod.type === 'a' ? 'Application' : prod.type === 'o' ? 'Operating System' : 'Hardware'
@@ -130,13 +134,14 @@
 </template>
 
 <script setup lang="ts">
+import { versionLabel } from '#shared/watchlist';
 import { severityFor } from '#shared/severity';
 const route = useRoute();
 const cveId = route.params.id;
 
 const { data, error, refresh } = await useFetch(`/api/vulnerabilities/${cveId}`);
 
-const formatDate = (dateStr: string) => {
+const formatDate = (dateStr: string | null) => {
   if (!dateStr) return 'N/A';
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'long',
